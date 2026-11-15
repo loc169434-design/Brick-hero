@@ -22,7 +22,7 @@
   {
     "level": 39,
     "segment": 4,
-    "x": 565,
+    "x": 755,
     "y": 1620,
     "hard": false,
     "bonus": false,
@@ -32,8 +32,8 @@
   {
     "level": 40,
     "segment": 4,
-    "x": 765,
-    "y": 1555,
+    "x": 465,
+    "y": 1570,
     "hard": false,
     "bonus": false,
     "boss": false,
@@ -112,7 +112,7 @@
   {
     "level": 48,
     "segment": 4,
-    "x": 430,
+    "x": 505,
     "y": 740,
     "hard": false,
     "bonus": false,
@@ -162,8 +162,8 @@
   {
     "level": 53,
     "segment": 4,
-    "x": 310,
-    "y": 465,
+    "x": 280,
+    "y": 470,
     "hard": false,
     "bonus": false,
     "boss": false,
@@ -172,8 +172,8 @@
   {
     "level": 54,
     "segment": 4,
-    "x": 425,
-    "y": 420,
+    "x": 380,
+    "y": 435,
     "hard": false,
     "bonus": false,
     "boss": false,
@@ -182,8 +182,8 @@
   {
     "level": 55,
     "segment": 4,
-    "x": 575,
-    "y": 370,
+    "x": 505,
+    "y": 400,
     "hard": false,
     "bonus": false,
     "boss": false,
@@ -192,7 +192,7 @@
   {
     "level": 56,
     "segment": 4,
-    "x": 465,
+    "x": 535,
     "y": 315,
     "hard": false,
     "bonus": false,

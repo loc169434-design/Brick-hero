@@ -75,17 +75,16 @@ Làm đủ 100 màn còn khoảng 64 màn, 35 quái mới, công chúa chơi đ�
 
 ### Danh sách ảnh quái hồi 3 cần hoàn thiện sau mốc reset quota (`03:06 VN`)
 
-- **`dungeon_rat`**: sửa lọc nền xanh (`keyring`) & tách bản vẽ bị trùng giữa `fresh_hurt` và `fresh_attack`, cộng thêm **3 clip thiếu** (`special`, `defeat`, `victory`).
-- **`gingerbread_guard`**: vẽ thêm **3 clip thiếu** (`special`, `defeat`, `victory`).
-- **`black_cat`**: đã có `fresh_idle.png`, vẽ thêm **5 clip thiếu** (`attack`, `hurt`, `special`, `defeat`, `victory`).
-- **7 quái hồi 3 chưa vẽ clip động tác** (hiện dùng hình tĩnh / khung tạm khi vào trận):
-  1. `forest_slime`
-  2. `thief_crow`
-  3. `candy_slime`
-  4. `witch_minion`
-  5. `dark_treant`
-  6. `gingerbread_witch`
-  7. `witch_boss`
+- **`dungeon_rat`** (`Chuột Ngục`, đợt 3): tách bản vẽ bị trùng chùm chìa khóa giữa `anim/fresh_hurt.png` và `anim/fresh_attack.png`, cộng thêm **3 clip thiếu** (`special`, `defeat`, `victory`).
+- **`gingerbread_guard`** (`Lính Bánh Gừng`, đợt 3): vẽ thêm **4 clip thiếu** (`special`, `defeat`, `victory`, và clip tách đôi `split` 10 khung / 12 fps theo `docs/ideas/sprites/monsters_round3.md`).
+- **`black_cat`** (`Mèo Đen`, đợt 3): đã có ảnh tĩnh gốc `fresh_idle.png`, `rig.json` và trang mẫu `black_cat_model.png`; cần vẽ bộ **6 clip động tác** trong `anim/` (`idle`, `attack`, `hurt`, `special`, `defeat`, `victory`) kèm `anim/anim.json`.
+- **6 quái hồi 3 chưa vẽ trang mẫu & clip động tác** (hiện dùng khung tạm của `CharacterRig` khi vào trận):
+  1. `gingerbread_mini` (Bánh Gừng Nhỏ — đợt 3)
+  2. `black_crow` (Quạ Đen — đợt 3)
+  3. `witch_elder` (Bà Cả — đợt 4)
+  4. `witch_middle` (Bà Hai — đợt 4)
+  5. `witch_youngest` (Bà Út — đợt 4)
+  6. `witch_three_faced` (Mụ Già Ba Mặt — đợt 4)
 
 ### Giai đoạn C: ra mắt công khai
 

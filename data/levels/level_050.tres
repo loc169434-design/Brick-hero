@@ -17,4 +17,4 @@ crate_rows = Vector2i(2, 4)
 board_shape = "twin_islands"
 bonus = true
 gold_multiplier = 2.0
-gold_target = 100
+gold_target = 50

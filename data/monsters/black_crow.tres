@@ -6,10 +6,9 @@
 script = ExtResource("1")
 id = "black_crow"
 display_name = "Quạ Đen"
-max_hp = 155
-shield = 8
+max_hp = 175
 shield_layers = 2
-attack = 14
+attack = 17
 countdown = 3
 special = "steal_special"
 special_power = 1

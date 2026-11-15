@@ -339,7 +339,8 @@
   ],
   "profiles": {
     "2": "ambience.json",
-    "3": "ambience_g2.json"
+    "3": "ambience_g2.json",
+    "4": "ambience_g3.json"
   },
   "target": "Current main:two map segments. Select ambience_g2.json when Campaign.segments is3 after PR47."
 }

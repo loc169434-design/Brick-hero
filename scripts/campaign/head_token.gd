@@ -5,6 +5,7 @@ extends Node2D
 ## the still idle pose. Drawn centred on the node's position.
 
 const RADIUS := 64.0
+const CANVAS := 512.0
 ## Square cut from the 512 px canvas around the head anchor, in canvas pixels.
 const CROP := 236.0
 const RING := 7.0
@@ -65,7 +66,7 @@ func _build() -> void:
 	_head = Sprite2D.new()
 	_head.texture = _sheet
 	_head.region_enabled = true
-	_head.scale = Vector2.ONE * (RADIUS * 2.0 / CROP)
+	_head.scale = Vector2.ONE * (RADIUS * 2.0 / _crop_px())
 	_head.position = Vector2(0, 8)
 	_mask.add_child(_head)
 	var ring := Node2D.new()
@@ -79,12 +80,18 @@ func _process(delta: float) -> void:
 	_update_frame()
 
 
+func _crop_px() -> float:
+	return CROP * (_cell.x / CANVAS)
+
+
 func _update_frame() -> void:
 	if _head == null or _sheet == null:
 		return
+	var crop := _crop_px()
+	var center := _center * (_cell.x / CANVAS)
 	var frame := int(_time * _fps) % maxi(_frames, 1)
 	var origin := Vector2(frame % _columns, frame / _columns) * _cell
-	_head.region_rect = Rect2(origin + _center - Vector2.ONE * CROP / 2, Vector2.ONE * CROP)
+	_head.region_rect = Rect2(origin + center - Vector2.ONE * crop / 2.0, Vector2.ONE * crop)
 
 
 func _draw() -> void:

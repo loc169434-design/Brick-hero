@@ -6,10 +6,9 @@
 script = ExtResource("1")
 id = "witch_youngest"
 display_name = "Bà Út"
-max_hp = 230
-shield = 10
+max_hp = 240
 shield_layers = 2
-attack = 17
+attack = 20
 countdown = 3
 special = "self_heal"
 special_power = 20

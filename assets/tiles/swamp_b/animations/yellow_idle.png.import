@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dypmxsuhianqm"
-path.s3tc="res://.godot/imported/yellow_idle.png-29b8d7b26d75c5c3caf11d6f74abf932.s3tc.ctex"
+path="res://.godot/imported/yellow_idle.png-29b8d7b26d75c5c3caf11d6f74abf932.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/tiles/swamp_b/animations/yellow_idle.png"
-dest_files=["res://.godot/imported/yellow_idle.png-29b8d7b26d75c5c3caf11d6f74abf932.s3tc.ctex"]
+dest_files=["res://.godot/imported/yellow_idle.png-29b8d7b26d75c5c3caf11d6f74abf932.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -6,10 +6,9 @@
 script = ExtResource("1")
 id = "black_cat"
 display_name = "Mèo Đen"
-max_hp = 185
-shield = 8
+max_hp = 205
 shield_layers = 2
-attack = 15
+attack = 20
 countdown = 3
 special = "lock_color"
 special_power = 1

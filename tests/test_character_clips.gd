@@ -160,7 +160,7 @@ func test_clip_sheets_import_vram_compressed() -> void:
 				continue
 			var config := ConfigFile.new()
 			config.load(folder + file)
-			assert_eq(config.get_value("params", "compress/mode"), 2, folder + file)
+			assert_true(int(config.get_value("params", "compress/mode")) in [2, 4], folder + file)
 			checked += 1
 	assert_true(checked > 80, "found the clip sheets")
 

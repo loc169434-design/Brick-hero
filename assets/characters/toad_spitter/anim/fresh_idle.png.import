@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7a4104oa643l"
-path.s3tc="res://.godot/imported/fresh_idle.png-a7f6472bde1f597f2c027bdb732876ba.s3tc.ctex"
+path="res://.godot/imported/fresh_idle.png-a7f6472bde1f597f2c027bdb732876ba.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/toad_spitter/anim/fresh_idle.png"
-dest_files=["res://.godot/imported/fresh_idle.png-a7f6472bde1f597f2c027bdb732876ba.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_idle.png-a7f6472bde1f597f2c027bdb732876ba.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -271,14 +271,19 @@ func show_state(state: BattleState) -> void:
 	_redraw()
 
 
+func _top_pad() -> float:
+	return maxf(0.0, SafeArea.hud_top(HERO_BAR.y, 8.0) - HERO_BAR.y)
+
+
 ## Where light from cleared tiles flies, by Cell.BlockColor, in global coordinates: red
 ## charges the hero's sword, green the health bar, yellow the gold counter, purple the
 ## monster's shield.
 func orb_targets() -> Dictionary:
+	var pad := _top_pad()
 	return {
 		Cell.BlockColor.RED: to_global(HERO_FEET + Vector2(90, -190)),
-		Cell.BlockColor.GREEN: to_global(HERO_BAR + BAR_SIZE / 2),
-		Cell.BlockColor.YELLOW: to_global(_coin_center()),
+		Cell.BlockColor.GREEN: to_global(HERO_BAR + Vector2(0, pad) + BAR_SIZE / 2),
+		Cell.BlockColor.YELLOW: to_global(_coin_center(ROW_Y + pad)),
 		Cell.BlockColor.PURPLE: to_global(MONSTER_FEET + Vector2(-110, -150)),
 	}
 
@@ -1492,24 +1497,29 @@ func _draw() -> void:
 func _draw_overlay() -> void:
 	if not _state:
 		return
-	_draw_bar(HERO_BAR, _state.hero_hp, _hero_trail, _state.rules.hero_max_hp, HP_HERO)
-	_draw_bar(MONSTER_BAR, _state.monster_hp, _monster_trail, _state.monster.max_hp, HP_MONSTER, true)
-	_draw_text("HIỆP SĨ", Vector2(HERO_BAR.x + 4, ROW_Y + LABEL_SIZE), LABEL_SIZE, TEXT)
+	var pad := _top_pad()
+	var hero_bar := HERO_BAR + Vector2(0, pad)
+	var monster_bar := MONSTER_BAR + Vector2(0, pad)
+	var countdown_at := COUNTDOWN_AT + Vector2(0, pad)
+	var row_y := ROW_Y + pad
+	_draw_bar(hero_bar, _state.hero_hp, _hero_trail, _state.rules.hero_max_hp, HP_HERO)
+	_draw_bar(monster_bar, _state.monster_hp, _monster_trail, _state.monster.max_hp, HP_MONSTER, true)
+	_draw_text("HIỆP SĨ", Vector2(hero_bar.x + 4, row_y + LABEL_SIZE), LABEL_SIZE, TEXT)
 	var monster_name := _state.monster.display_name.to_upper()
-	_draw_text(monster_name, Vector2(MONSTER_BAR.x + BAR_SIZE.x - 4 - _text_width(monster_name, LABEL_SIZE), ROW_Y + LABEL_SIZE), LABEL_SIZE, TEXT)
-	_draw_shield_layers()
-	_draw_gold()
-	_draw_statuses(HERO_BAR.x + ROW_ICONS_X)
-	_draw_sky_icons(COUNTDOWN_AT + Vector2(0, 76))
-	_draw_turn_plaque(COUNTDOWN_AT)
+	_draw_text(monster_name, Vector2(monster_bar.x + BAR_SIZE.x - 4 - _text_width(monster_name, LABEL_SIZE), row_y + LABEL_SIZE), LABEL_SIZE, TEXT)
+	_draw_shield_layers(row_y)
+	_draw_gold(row_y)
+	_draw_statuses(hero_bar.x + ROW_ICONS_X, row_y)
+	_draw_sky_icons(countdown_at + Vector2(0, 76))
+	_draw_turn_plaque(countdown_at)
 	if _state.outcome == BattleState.Outcome.ONGOING and _state.monster.counterattacks:
-		_draw_countdown(COUNTDOWN_AT + Vector2(0, 76))
+		_draw_countdown(countdown_at + Vector2(0, 76))
 	if _hint:
-		var box := Rect2(30, 110, SIZE.x - 60, 96)
+		var box := Rect2(30, 110 + pad, SIZE.x - 136, 96)
 		_rounded(box, Color(0, 0, 0, 0.6), 18)
 		_overlay.draw_multiline_string(ThemeDB.fallback_font, box.position + Vector2(20, 40), _hint, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 40, 32, 2, TEXT)
 	if _goal:
-		_draw_goal(Vector2(SIZE.x / 2, 236.0 if _hint else 176.0))
+		_draw_goal(Vector2(SIZE.x / 2, (236.0 if _hint else 176.0) + pad))
 	for floater in _floaters:
 		var t: float = floater["t"]
 		var at: Vector2 = floater["at"] + Vector2(0, -FLOAT_RISE * ease(t, 0.4))
@@ -1569,14 +1579,14 @@ static func _bar_part(bar: Rect2, fraction: float, from_right: bool) -> Rect2:
 
 ## One pip per layer in the row under the monster's bar, starting at its inner end; a damaged
 ## layer shows how much of it is left.
-func _draw_shield_layers() -> void:
+func _draw_shield_layers(row_y := ROW_Y) -> void:
 	var size := _state.rules.shield_layer_size
 	var total := _state.monster.shield_layers
 	if total == 0:
 		return
 	var pip := Vector2(36, 18)
 	for i in total:
-		var box := Rect2(Vector2(MONSTER_BAR.x + i * (pip.x + 10), ROW_Y + 6), pip)
+		var box := Rect2(Vector2(MONSTER_BAR.x + i * (pip.x + 10), row_y + 6), pip)
 		var left := clampi(_state.shield - i * size, 0, size)
 		_rounded(box.grow(3), BAR_RIM_COLOR, 9, 3)
 		_rounded(box, BAR_EMPTY, 6)
@@ -1586,21 +1596,21 @@ func _draw_shield_layers() -> void:
 
 
 ## The coin and how much gold the hero has, in the row under the hero's bar, at its inner end.
-func _draw_gold() -> void:
+func _draw_gold(row_y := ROW_Y) -> void:
 	var text := str(_state.gold)
 	var right := HERO_BAR.x + BAR_SIZE.x
 	var text_x := right - _text_width(text, 30, _number_font)
-	var coin := _coin_center()
+	var coin := _coin_center(row_y)
 	coin.x = text_x - 8 - COIN_SIZE / 2
 	if _coin:
 		_overlay.draw_texture_rect(_coin, Rect2(coin - Vector2.ONE * COIN_SIZE / 2, Vector2.ONE * COIN_SIZE), false)
 	else:
 		_overlay.draw_circle(coin, COIN_SIZE * 0.4, GOLD)
-	_draw_text(text, Vector2(text_x, ROW_Y + 28), 30, GOLD, _number_font)
+	_draw_text(text, Vector2(text_x, row_y + 28), 30, GOLD, _number_font)
 
 
 ## Poison, toad and broom on the hero, as icons by their name with the moves left.
-func _draw_statuses(x: float) -> void:
+func _draw_statuses(x: float, row_y := ROW_Y) -> void:
 	var statuses: Array = []
 	if _state.poison_turns > 0:
 		statuses.append(["poison", _state.poison_turns])
@@ -1612,7 +1622,7 @@ func _draw_statuses(x: float) -> void:
 		statuses.append(["guard", _state.guard])
 	for status in statuses:
 		var icon := _status_icon(status[0])
-		var rect := Rect2(Vector2(x, ROW_Y - 4), Vector2(44, 44))
+		var rect := Rect2(Vector2(x, row_y - 4), Vector2(44, 44))
 		if icon:
 			_overlay.draw_texture_rect(icon, rect, false)
 		elif status[0] == "guard":
@@ -1718,8 +1728,8 @@ func _draw_goal(center: Vector2) -> void:
 
 
 ## Where the coin sits, give or take the width of the number beside it.
-func _coin_center() -> Vector2:
-	return Vector2(HERO_BAR.x + BAR_SIZE.x - 40 - COIN_SIZE / 2, ROW_Y + COIN_SIZE / 2)
+func _coin_center(row_y := ROW_Y) -> Vector2:
+	return Vector2(HERO_BAR.x + BAR_SIZE.x - 40 - COIN_SIZE / 2, row_y + COIN_SIZE / 2)
 
 
 func _draw_goal_fallback(kind: String, rect: Rect2) -> void:

@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bifchqm7s1xtu"
-path.s3tc="res://.godot/imported/panel_02.png-3e59b2d4e6e92bb49ed5094cf5dc7b3d.s3tc.ctex"
+path="res://.godot/imported/panel_02.png-3e59b2d4e6e92bb49ed5094cf5dc7b3d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/story/chapter_03/panel_02.png"
-dest_files=["res://.godot/imported/panel_02.png-3e59b2d4e6e92bb49ed5094cf5dc7b3d.s3tc.ctex"]
+dest_files=["res://.godot/imported/panel_02.png-3e59b2d4e6e92bb49ed5094cf5dc7b3d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

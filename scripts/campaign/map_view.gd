@@ -80,6 +80,8 @@ var _camera: Camera2D
 var _hero: HeadToken
 var _hud_layer: CanvasLayer
 var _hud: Node2D
+var _forge_button: Button
+var _settings_button: Button
 ## Monster pieces standing on open stops, by stop index.
 var _monsters := {}
 var _names := {}
@@ -128,25 +130,50 @@ func _ready() -> void:
 	_hud = Node2D.new()
 	_hud.draw.connect(_draw_hud)
 	_hud_layer.add_child(_hud)
-	var forge := Button.new()
-	forge.text = "⚒ LÒ RÈN"
-	forge.position = Vector2(36, 1790)
-	forge.size = Vector2(300, 96)
-	forge.focus_mode = Control.FOCUS_NONE
-	forge.add_theme_font_size_override("font_size", 40)
-	forge.add_theme_color_override("font_color", PAPER)
+	_forge_button = _hud_button("⚒ LÒ RÈN", 40, Vector2(300, 96))
+	_forge_button.pressed.connect(func() -> void:
+		if not _busy:
+			forge_requested.emit())
+	_hud_layer.add_child(_forge_button)
+	_settings_button = _hud_button("⚙", 44, Vector2(88, 88))
+	_settings_button.pressed.connect(func() -> void:
+		if not _busy:
+			var shell := MobileShell.instance()
+			if shell:
+				Sfx.play(&"tick")
+				shell.open_settings())
+	_hud_layer.add_child(_settings_button)
+	_layout_hud()
+	var viewport := get_viewport()
+	if viewport:
+		viewport.size_changed.connect(_layout_hud)
+	visibility_changed.connect(func() -> void: _hud_layer.visible = visible)
+
+
+func _hud_button(text: String, font_size: int, size: Vector2) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.size = size
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", PAPER)
 	for state in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(INK, 1.0 if state == "pressed" else 0.85)
 		style.border_color = GOLD
 		style.set_border_width_all(4)
-		style.set_corner_radius_all(48)
-		forge.add_theme_stylebox_override(state, style)
-	forge.pressed.connect(func() -> void:
-		if not _busy:
-			forge_requested.emit())
-	_hud_layer.add_child(forge)
-	visibility_changed.connect(func() -> void: _hud_layer.visible = visible)
+		style.set_corner_radius_all(int(minf(size.x, size.y) / 2.0))
+		button.add_theme_stylebox_override(state, style)
+	return button
+
+
+func _layout_hud() -> void:
+	var margins := SafeArea.current()
+	var left_pad := float(margins["left"])
+	if _settings_button:
+		_settings_button.position = Vector2(36.0 + left_pad, SafeArea.hud_top(36.0, 12.0, margins))
+	if _forge_button:
+		_forge_button.position = Vector2(36.0 + left_pad, SafeArea.hud_bottom_y(96.0, 34.0, 12.0, margins))
 
 
 func _load_ambience(path: String) -> void:
@@ -303,6 +330,7 @@ func _hide_monster(index: int) -> void:
 func _reveal(index: int, delay := 0.4) -> void:
 	var piece: CharacterRig = _monsters.get(index)
 	if piece == null:
+		_busy = false
 		return
 	_busy = true
 	_hide_monster(index)
@@ -326,7 +354,10 @@ func _celebrate(won_at: int, next: int) -> void:
 	var tween := create_tween()
 	tween.tween_callback(func() -> void: _pop_stars(won_at))
 	tween.tween_interval(1.0)
-	tween.tween_callback(func() -> void: _walk(won_at, next))
+	if next == won_at:
+		tween.tween_callback(func() -> void: _busy = false)
+	else:
+		tween.tween_callback(func() -> void: _walk(won_at, next))
 
 
 func _pop_stars(index: int) -> void:
@@ -411,7 +442,17 @@ func _tap(at: Vector2) -> void:
 			Sfx.play(&"tick")
 			stop_chosen.emit(id)
 		Campaign.Stop.SOON:
-			show_toast("Vùng đất này đang được xây, sắp có!")
+			var shell := MobileShell.instance()
+			if shell:
+				var after := 58
+				for i in range(campaign.stops.size() - 1, -1, -1):
+					if Campaign.has_level(campaign.stops[i]["id"]):
+						after = int(campaign.stops[i]["level"])
+						break
+				Sfx.play(&"tick")
+				shell.open_coming_soon(after)
+			else:
+				show_toast("Vùng đất này đang được xây, sắp có!")
 		Campaign.Stop.LOCKED:
 			Sfx.play(&"untick")
 			show_toast("Thắng các trận trước để mở đường")
@@ -709,7 +750,9 @@ func _draw_hud() -> void:
 	var text := str(campaign.gold)
 	var font_size := 48
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var box := Rect2(Vector2(SCREEN.x - width - 150, 36), Vector2(width + 116, 78))
+	var margins := SafeArea.current()
+	var top_y := SafeArea.hud_top(36.0, 12.0, margins)
+	var box := Rect2(Vector2(SCREEN.x - width - 150.0 - float(margins["right"]), top_y), Vector2(width + 116, 78))
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(INK, 0.82)
 	style.border_color = GOLD
@@ -721,4 +764,5 @@ func _draw_hud() -> void:
 	_hud.draw_string_outline(_font, box.position + Vector2(80, 57), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 8, INK)
 	_hud.draw_string(_font, box.position + Vector2(80, 57), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, GOLD)
 	if _toast_alpha > 0.0:
-		_draw_pill(_toast, Vector2(SCREEN.x / 2, 1690), 38, _toast_alpha, _hud)
+		var toast_y := minf(1690.0, SafeArea.hud_bottom_y(96.0, 34.0, 12.0, margins) - 100.0)
+		_draw_pill(_toast, Vector2(SCREEN.x / 2, toast_y), 38, _toast_alpha, _hud)

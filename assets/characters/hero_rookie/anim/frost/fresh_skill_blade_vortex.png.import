@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://di68b1gppw2bp"
-path.s3tc="res://.godot/imported/fresh_skill_blade_vortex.png-6438d31173839e7eb849001f8e3b23ed.s3tc.ctex"
+path="res://.godot/imported/fresh_skill_blade_vortex.png-6438d31173839e7eb849001f8e3b23ed.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/hero_rookie/anim/frost/fresh_skill_blade_vortex.png"
-dest_files=["res://.godot/imported/fresh_skill_blade_vortex.png-6438d31173839e7eb849001f8e3b23ed.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_skill_blade_vortex.png-6438d31173839e7eb849001f8e3b23ed.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do4e7pg3vn6tv"
-path.s3tc="res://.godot/imported/fresh_dash.png-e60226b1acb28d3058926db0e1863641.s3tc.ctex"
+path="res://.godot/imported/fresh_dash.png-e60226b1acb28d3058926db0e1863641.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/hero_rookie/anim/leather/fresh_dash.png"
-dest_files=["res://.godot/imported/fresh_dash.png-e60226b1acb28d3058926db0e1863641.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_dash.png-e60226b1acb28d3058926db0e1863641.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

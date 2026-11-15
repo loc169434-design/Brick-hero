@@ -6,13 +6,12 @@
 script = ExtResource("1")
 id = "witch_three_faced"
 display_name = "Mụ Già Ba Mặt"
-max_hp = 195
-shield = 12
+max_hp = 220
 shield_layers = 2
-attack = 14
+attack = 17
 countdown = 3
 special = "fire, lock_color, self_heal"
-special_power = 2
+special_power = 1
 rage_below = 0.35
 crit_every = 3
 tile_theme = "gingerbread_house"

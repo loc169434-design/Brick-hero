@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5fdfc6x0pngd"
-path.s3tc="res://.godot/imported/fresh_talk.png-e2d034b1c32828fe4322022689caeef4.s3tc.ctex"
+path="res://.godot/imported/fresh_talk.png-e2d034b1c32828fe4322022689caeef4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/fairy_crow/fresh_talk.png"
-dest_files=["res://.godot/imported/fresh_talk.png-e2d034b1c32828fe4322022689caeef4.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_talk.png-e2d034b1c32828fe4322022689caeef4.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

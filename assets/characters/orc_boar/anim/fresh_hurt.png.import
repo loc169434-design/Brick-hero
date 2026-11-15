@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi1dei12e3x0"
-path.s3tc="res://.godot/imported/fresh_hurt.png-2c0d3b371ec4057c08170ac244726368.s3tc.ctex"
+path="res://.godot/imported/fresh_hurt.png-2c0d3b371ec4057c08170ac244726368.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/orc_boar/anim/fresh_hurt.png"
-dest_files=["res://.godot/imported/fresh_hurt.png-2c0d3b371ec4057c08170ac244726368.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_hurt.png-2c0d3b371ec4057c08170ac244726368.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -35,7 +35,7 @@ p.add_argument("--columns", type=int, default=4)
 p.add_argument("--cell", type=int, default=512)
 p.add_argument("--fps", type=float, default=24)
 p.add_argument("--ref", default="assets/characters/hero_rookie/anim/fresh_idle.png")
-p.add_argument("--ref-cell", type=int, default=512)
+p.add_argument("--ref-cell", type=int, default=0, help="Cell size of ref sheet (0 = auto-detect)")
 p.add_argument("--out", default=None)
 p.add_argument("--airborne", action="store_true")
 p.add_argument("--key", default="", help="the key background, hex: 00ff00")
@@ -126,7 +126,15 @@ if frames:
     check("feet", not bad, "first/last frame feet (y, x) vs (%.0f, %.0f): %s" % (500 * k, 256 * k, bad or "ok"))
     try:
         ref = np.array(Image.open(a.ref).convert("RGBA"))
-        ref_h = body_height(frame(ref, 0, a.ref_cell, ref.shape[1] // a.ref_cell)) * (a.cell / a.ref_cell)
+        if a.ref_cell > 0:
+            ref_cell = a.ref_cell
+        elif ref.shape[0] == ref.shape[1] and ref.shape[1] <= 512:
+            ref_cell = ref.shape[1]
+        elif ref.shape[1] % a.columns == 0:
+            ref_cell = ref.shape[1] // a.columns
+        else:
+            ref_cell = min(ref.shape[0], ref.shape[1])
+        ref_h = body_height(frame(ref, 0, ref_cell, max(1, ref.shape[1] // ref_cell))) * (a.cell / ref_cell)
         h = report["per_frame"][0]["height"]
         check("size", ref_h and abs(h - ref_h) / ref_h <= 0.08, "frame 0 body %d px tall, reference %.0f" % (h, ref_h))
     except FileNotFoundError:

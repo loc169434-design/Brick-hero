@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnka5wl7qv36s"
-path.s3tc="res://.godot/imported/fresh_beg.png-6f27793ca0fd258caf2a4ac2767f10e4.s3tc.ctex"
+path="res://.godot/imported/fresh_beg.png-6f27793ca0fd258caf2a4ac2767f10e4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/fairy_beggar/anim/fresh_beg.png"
-dest_files=["res://.godot/imported/fresh_beg.png-6f27793ca0fd258caf2a4ac2767f10e4.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_beg.png-6f27793ca0fd258caf2a4ac2767f10e4.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

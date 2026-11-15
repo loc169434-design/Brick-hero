@@ -1,40 +1,24 @@
 # Kế hoạch lên store – Brickbound Hero
 
-Claude viết ngày 14/11/2026, sau khi kéo code mới về (`1487b37`): 167 test qua, test lò rèn qua.
+Claude cập nhật ngày 15/11/2026 trên nhánh tích hợp `core/release-and-act3` (`58` màn, 4 đoạn bản đồ): **`.godot/imported` = 127.752.566 byte (121,83 MiB / 127,75 MB thập phân, 2.070 file)** — đạt mục tiêu `< 150 MB` (`< 143 MB`).
 
 ## 1. Hiện trạng
 
-**Đã có, chơi được:**
-- Lõi nối ô, ô đặc biệt, hợp thể, dây chuyền.
-- Trận đánh theo lượt, tuyệt chiêu, vật phẩm, thời tiết.
-- Bản đồ, lò rèn, truyện tranh 3 chương.
-- **36 màn**: mở đầu, hồi 1 Trại Orc, hồi 2 Đầm lầy (màn 1–36 của [campaign_100.md](campaign_100.md)).
-- Hiệp sĩ đủ **6 bộ đồ**, mỗi bộ 24–25 động tác, mỗi bộ một chiêu riêng.
-- Quái hồi 0–2 vẽ lại nhiều khung.
+**Đã có, chơi được (cập nhật tích hợp Giai đoạn A + B):**
+- Lõi nối ô, ô đặc biệt, hợp thể, dây chuyền; cơ chế **Hồi 3** (tay không, rễ cây, kẹo, gai, lửa, khóa màu, quái tách đôi, ô chiêu thứ hai, bảng khuyết `pyramid` / `u` / `twin_islands`).
+- Trận đánh theo lượt, tuyệt chiêu, vật phẩm, thời tiết; bản đồ **4 đoạn** (`segment_01..04`, `ambience_g3.json`), lò rèn (khung chữ `SafeArea`, ô chiêu 1–2, nhãn `"Sắp có"` cho tính năng sau), truyện tranh **5 chương** (`chapter_01..05`).
+- **58 màn hoàn chỉnh** (`data/levels/level_001.tres`–`level_058.tres`): mở đầu, hồi 1 Trại Orc, hồi 2 Đầm lầy, hồi 3 Rừng đen & nhà ba phù thủy.
+- Hiệp sĩ đủ **6 bộ đồ + tay không (`unarmed`)**, chỉ giữ bộ `fresh_*` ở khung **288×288** (Basis Universal `mode=4`, `q=0.65`), bỏ `bruised_*`/`battered_*` (236 file) và thư mục `hero_iron/` thừa; mọi ảnh PNG còn lại dùng Lossy WebP (`mode=1`, `q=0.80`).
+- Lớp vỏ di động (`MobileShell`): biểu tượng app & màn hình khởi động (`app_icon_1024.png`, `splash_1080x1920.png`), ngăn xếp nút Back Android, `SafeArea` tai thỏ, `PauseDialog`, `SettingsDialog` (âm thanh, nhạc nền `Bgm`, rung `Haptics`, xóa dữ liệu), `ComingSoonDialog` cuối màn 58, tự lưu khi ẩn app.
 
-**Chưa có, chặn việc lên store:**
+**Đo dung lượng `.godot/imported` sau tối ưu (`tools/sprites/optimize_build_size.py`):**
 
-| # | Vấn đề | Mức |
+| Hạng mục | Cấu hình | Số file gốc / Kết quả |
 |---|---|---|
-| 1 | **Quá nặng.** Ảnh nén cho điện thoại khoảng **1,2 GB**; Google Play chỉ nhận gói tải về tối đa **200 MB**. Riêng hiệp sĩ 630 MB. | Chặn |
-| 2 | Chưa có cấu hình xuất Android và iOS, chưa có khóa ký app. | Chặn |
-| 3 | Biểu tượng app vẫn là logo Godot mặc định; chưa có màn hình khởi động. | Chặn |
-| 4 | Chưa xử lý nút Back của Android, chưa lưu khi app bị ẩn, chưa tránh tai thỏ (notch). | Chặn |
-| 5 | Âm thanh là tiếng tổng hợp tạm bằng code, chưa có nhạc. | Nên có |
-| 6 | Chưa có màn hình Cài đặt (âm thanh, nhạc, rung). | Nên có |
-| 7 | Hết màn 36 thì chưa có gì báo "còn tiếp". Bộ Hoàng Gia, Hắc Thép, Băng mở sau màn 45/65/85, tức là chưa mua được. | Nên có |
-| 8 | Chưa chạy thử trên điện thoại thật (độ mượt, bộ nhớ, thời gian tải). | Chặn |
-| 9 | Chưa có trang chính sách riêng tư, ảnh và chữ cho trang store. | Chặn |
-
-**Đo dung lượng**, thử trên 1 sheet 2048×2048 của hiệp sĩ:
-
-| Cách nén | Dung lượng | Trên máy |
-|---|---|---|
-| Hiện tại (VRAM, mỗi điểm ảnh 1 byte) | 4,2 MB | nhẹ bộ nhớ, nặng file |
-| **Basis Universal** | **1,15 MB** (−73%) | vẫn nén VRAM, nhẹ bộ nhớ |
-| WebP mất mát | 0,18 MB | file rất nhẹ, nhưng tốn bộ nhớ (16 MB mỗi sheet) |
-
-Basis Universal + khung 384 (thay 512) thì cả game khoảng **1230 × 0,27 × 0,56 ≈ 190 MB**, sát mức trần. Nên thêm: WebP cho ảnh tĩnh lớn (nền, truyện, bản đồ) và bỏ 2 mức bầm dập của Tân binh. Mục tiêu dưới **150 MB**.
+| Clip nhân vật & FX đánh (`characters/**/anim/`, `fx/combat/anim/`) | Khung **288×288**, Basis Universal (`mode=4`, `high_quality=false`, `q=0.65`) | `329` sheet (`327` sheet nhân vật co 1 lượt từ `512→288`, `35` `anim.json`) |
+| Toàn bộ PNG còn lại (`tiles`, `board`, `fx`, `bg`, `story`, `ui`, ảnh tĩnh nhân vật) | Lossy WebP (`mode=1`, `q=0.80`), giữ nguyên `tiles` `128×128` | `703` file |
+| Dọn ảnh thừa | Xóa đệ quy `bruised_*`/`battered_*` + `hero_iron/` (giữ `anim/iron/`) | `236` file thừa đã xóa |
+| **Tổng `.godot/imported` sạch** | Tái tạo sạch bằng `Godot --headless --import --path .` | **127.752.566 byte (121,83 MiB / 127,75 MB, 2.070 file)** |
 
 ## 2. Cách phát hành: ra từng phần
 
@@ -48,29 +32,60 @@ Làm đủ 100 màn còn khoảng 64 màn, 35 quái mới, công chúa chơi đ�
 
 ## 3. Việc cần làm
 
-### Giai đoạn A: bản thử kín (màn 1–36)
+### Giai đoạn A: bản thử kín & hạ tầng phát hành (đã xong phần code/art)
 
-| Việc | Ai | Ghi chú |
-|---|---|---|
-| A1 Giảm dung lượng: khung 384, Basis Universal, WebP cho ảnh tĩnh, bỏ ảnh không dùng; đo bản xuất thật | Claude | Mục tiêu dưới 150 MB |
-| A2 Cấu hình xuất Android (AAB, arm64, Android 7+) và iOS | Claude | Bạn tự tạo khóa ký và tài khoản nhà phát triển |
-| A3 Nút Back, lưu khi app bị ẩn, vùng an toàn tai thỏ, màn tạm dừng | Claude | |
-| A4 Màn hình Cài đặt: âm thanh, nhạc, rung, xóa dữ liệu chơi | Claude | |
-| A5 Cuối màn 36: chương "còn tiếp"; bộ đồ chưa mở hiện "sắp có" | Claude | |
-| A6 Bot chơi hết 36 màn, kiểm lỗi, cân lại vàng và độ khó | Claude | `tests/sim_balance.gd` |
-| A7 Biểu tượng app, màn khởi động, ảnh và chữ trang store | ChatGPT | [store_art_request.md](ideas/store_art_request.md) |
-| A8 Âm thanh và nhạc thật | Bạn chọn nguồn | Xem mục 4 |
-| A9 Chính sách riêng tư (game không thu dữ liệu), xếp hạng tuổi, mục An toàn dữ liệu | Bạn, Claude viết sẵn chữ | |
-| A10 Chạy thử trên điện thoại thật, đo bộ nhớ và độ mượt | Bạn cài, Claude đọc log | |
+| Việc | Ai | Trạng thái | Ghi chú |
+|---|---|---|---|
+| A1 Giảm dung lượng: khung 288, Basis Universal, WebP cho mọi ảnh khác, bỏ `bruised`/`battered` & `hero_iron` | Claude | **Hoàn tất** | `127.752.566` byte (`121,83 MiB`) `< 150 MB` |
+| A2 Cấu hình xuất Android / khóa ký app & phát hành | Bạn | Chờ thiết bị / keystore | Đã gắn icon `1024×1024` & splash `1080×1920` trong `project.godot` |
+| A3 Nút Back, lưu khi app bị ẩn, vùng an toàn tai thỏ, màn tạm dừng | Claude | **Hoàn tất** | `MobileShell`, `SafeArea`, `PauseDialog` |
+| A4 Màn hình Cài đặt: âm thanh, nhạc, rung, xóa dữ liệu chơi | Claude | **Hoàn tất** | `SettingsDialog`, `Bgm`, `Haptics`, `Sfx` |
+| A5 Cuối chiến dịch (màn 58): bảng "sắp có"; tính năng chưa mở hiện `"Sắp có"` | Claude | **Hoàn tất** | `ComingSoonDialog` trên bản đồ & lò rèn |
+| A6 Bot chơi hết **58 màn**, kiểm lỗi, cân lại vàng và độ khó | Claude | **Hoàn tất** | `tests/sim_balance.gd -- --campaign=58 --fights=40` |
+| A7 Biểu tượng app, màn khởi động, ảnh và chữ trang store | Swarm art | **Hoàn tất** | `assets/ui/store/` |
+| A8 Âm thanh và nhạc thật | Bạn chọn nguồn | Chờ | `Bgm` tổng hợp tạm chạy sẵn, sẵn sàng thay file nhạc |
+| A9 Chính sách riêng tư, xếp hạng tuổi, mục An toàn dữ liệu | Bạn, Claude viết sẵn chữ | Chờ hồ sơ store | |
+| A10 Chạy thử trên điện thoại thật, đo bộ nhớ và độ mượt | Bạn cài, Claude đọc log | Chờ chạy thiết bị | |
 
 ### Giai đoạn B: hồi 3 Rừng đen (màn 37–58)
 
-| Việc | Ai |
-|---|---|
-| Chế độ tay không, ô gai, kẹo, lửa, khóa màu, quái tách đôi, trùm nhập ba, ô chiêu thứ hai | Claude |
-| Dữ liệu màn 37–58, nút bản đồ đoạn 3 | Claude |
-| 5 quái thường + 4 phù thủy, bộ gạch rừng đen/kẹo, nền nhà bánh, truyện chương 4–5 | ChatGPT |
-| Hiệp sĩ tay không (đủ clip, không giáp, không kiếm) | Gemini |
+| Việc | Ai | Trạng thái |
+|---|---|---|
+| Chế độ tay không, rễ cây, dấu chân, gai, kẹo, lửa, khóa màu, quái tách đôi, ô chiêu thứ hai, bảng khuyết | Claude | **Hoàn tất** |
+| Dữ liệu màn 37–58, 4 đoạn bản đồ (`segment_04`, `nodes_g3.json`, `ambience_g3.json`), truyện Ch.4–5 | Claude + Swarm art | **Hoàn tất** |
+| Hiệp sĩ tay không (`hero_rookie/anim/unarmed/`), `black_wolf` đủ clip | Swarm art | **Hoàn tất** |
+| Hoàn thiện các bộ clip quái hồi 3 còn lại (sau mốc reset quota **03:06 giờ VN** / `2026-11-15T20:06:42Z`) | Swarm art | **Chờ đợt vẽ sau** (xem danh sách bên dưới) |
+
+### Kết quả kiểm thử & mô phỏng cân bằng 58 màn
+
+- **Kiểm thử tự động (`Godot 4.7.2 --headless`):**
+  - `tests/run_tests.gd`: **179 passed, 0 failed** (bao gồm `test_act3.gd`, `test_character_clips.gd`, `test_tile_art.gd`, `test_campaign.gd`, `test_levels.gd`, `test_weather.gd`).
+  - `tests/test_mobile_shell.gd`: **6 passed, 0 failed**.
+  - `tests/forge_flow_smoke.gd`: **PASS (0 failures)**.
+- **Mô phỏng 58 màn (`tests/sim_balance.gd -- --campaign=58 --fights=40`, tiến độ trang bị/vàng thực tế):**
+  - Đã giới hạn lửa tự lan trong `scripts/core/link_game.gd` (mỗi lượt lan tối đa 1 ô khi tổng ô lửa `< 6`) để tránh bùng lửa theo cấp số nhân làm cháy sạch màn 52, 55, 58.
+  - Tinh chỉnh thông số hồi 3 (`level_037`, `level_039`, `level_042`, `level_050`, `level_052`; `gingerbread_guard`, `gingerbread_mini`, `black_crow`, `black_cat`, `witch_elder`, `witch_middle`, `witch_youngest`, `witch_three_faced`) và bỏ dòng `shield =` trùng thừa trên 6 file quái hồi 3.
+  - Kết quả hồi 0–2 (`1–36`): `SMART` **70%–100%** (trùm 18: **100%**, trùm 36: **100%**, màn khó 14: **93%**, màn khó 34: **60%**).
+  - Kết quả hồi 3 (`37–58`):
+    - Màn dạy / mục tiêu / thường (`37–41`, `48–49`, `51–56`): `SMART` **80%–100%** (`37`: **100%**, `39`: **88%** từ 60%, `51`: **98%**, `52`: **80%**, `53`: **100%**, `55`: **88%** từ 62%, `56`: **98%**).
+    - Màn thưởng (`42`, `50`): **100%** (`38` và `47` vàng TB, mục tiêu 3 sao `45` và `50`).
+    - Đoạn tay không (`43–47`): `43`: **85%**, `44`: **100%**, `45`: **93%**, `46`: **100%**, `47` (khó): **90%** (`RAND` 3%).
+    - Màn khó `57` (`witch_youngest`): `SMART` **68%**, `RAND` **10%** (đúng khung `60–75% / 10–30%` của mục 10).
+    - Trùm cuối hồi 3 `58` (`witch_three_faced`): `SMART` **73%**, `RAND` **10%** (đúng khung `65–80%` của mục 10).
+
+### Danh sách ảnh quái hồi 3 cần hoàn thiện sau mốc reset quota (`03:06 VN`)
+
+- **`dungeon_rat`**: sửa lọc nền xanh (`keyring`) & tách bản vẽ bị trùng giữa `fresh_hurt` và `fresh_attack`, cộng thêm **3 clip thiếu** (`special`, `defeat`, `victory`).
+- **`gingerbread_guard`**: vẽ thêm **3 clip thiếu** (`special`, `defeat`, `victory`).
+- **`black_cat`**: đã có `fresh_idle.png`, vẽ thêm **5 clip thiếu** (`attack`, `hurt`, `special`, `defeat`, `victory`).
+- **7 quái hồi 3 chưa vẽ clip động tác** (hiện dùng hình tĩnh / khung tạm khi vào trận):
+  1. `forest_slime`
+  2. `thief_crow`
+  3. `candy_slime`
+  4. `witch_minion`
+  5. `dark_treant`
+  6. `gingerbread_witch`
+  7. `witch_boss`
 
 ### Giai đoạn C: ra mắt công khai
 

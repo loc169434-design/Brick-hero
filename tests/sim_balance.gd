@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var battle_rules: BattleRules = load(BALANCE).duplicate()
 	var board_rules := BoardRules.new()
 	for key: String in options:
-		if key in ["fights", "monster", "strategy", "seed"] or key.begins_with("monster."):
+		if key in ["fights", "monster", "strategy", "seed", "campaign", "from"] or key.begins_with("monster."):
 			continue
 		var target: Resource = battle_rules if key in battle_rules else board_rules if key in board_rules else null
 		if target == null:
@@ -29,6 +29,14 @@ func _initialize() -> void:
 	var fights := int(options.get("fights", "200"))
 	var first_seed := int(options.get("seed", "1000"))
 	var started := Time.get_ticks_msec()
+	if options.has("campaign"):
+		var max_lvl := int(options.get("campaign", "58"))
+		var from_lvl := int(options.get("from", "1"))
+		var strat_filter := int(options.get("strategy", "-1"))
+		_run_campaign(max_lvl, from_lvl, fights, first_seed, battle_rules, board_rules, strat_filter)
+		print("\n(%.1f giây)" % ((Time.get_ticks_msec() - started) / 1000.0))
+		quit()
+		return
 	for path: String in MONSTERS:
 		var monster: MonsterData = load(path).duplicate()
 		if options.has("monster") and options["monster"] != monster.id:
@@ -98,3 +106,82 @@ static func _parse_args() -> Dictionary:
 			var parts := arg.substr(2).split("=", true, 1)
 			options[parts[0]] = parts[1]
 	return options
+
+
+func _run_campaign(max_lvl: int, from_lvl: int, fights: int, first_seed: int, base_rules: BattleRules, board_rules: BoardRules, strat_filter: int) -> void:
+	var camp := Campaign.new()
+	print("\n## Chiến dịch màn %d–%d (%d trận mỗi kiểu chơi)\n" % [from_lvl, max_lvl, fights])
+	print("| Màn | Quái | Kiểu | Đồ / Chiêu | SMART% | RAND% | Lượt S | Máu S | Vàng TB |")
+	print("|---|---|---|---|---|---|---|---|---|")
+	var shop_order := ["leather", "iron", "royal", "obsidian", "frost", "sword_plus_1", "sword_plus_2", "sword_plus_3"]
+	for n in range(1, max_lvl + 1):
+		var lvl := Campaign.level(str(n))
+		if lvl == null:
+			continue
+		if not camp.gear_lost:
+			var bought := true
+			while bought:
+				bought = false
+				for item_id: String in shop_order:
+					if Gear.offer(item_id, camp.owned, camp.cleared, camp.gold) == Gear.Offer.BUY:
+						camp.buy(item_id)
+						bought = true
+		var rules: BattleRules = Gear.apply_for_level(base_rules, camp.owned, camp.look, lvl)
+		rules.yellow_gold *= lvl.gold_multiplier
+		if not lvl.unarmed_mode:
+			var first_mon := Campaign.monster_data(lvl.monsters[0]) if not lvl.monsters.is_empty() else null
+			var want_skill := _best_skill(camp, first_mon)
+			rules.skill = want_skill
+			camp.skill = want_skill
+			if camp.has_skill_2_slot() and camp.skill_2.is_empty():
+				camp.pick_skill_2("second_wind")
+			rules.skill_2 = camp.skill_2
+		var lvl_fights := fights if n >= from_lvl else mini(fights, 8)
+		var strats: Array[int] = []
+		if n < from_lvl:
+			strats.append(BattleSim.Strategy.SMART)
+		elif strat_filter >= 0:
+			strats.append(strat_filter)
+		else:
+			strats.append(BattleSim.Strategy.SMART)
+			strats.append(BattleSim.Strategy.RANDOM)
+		var by_strat := {}
+		for s: int in strats:
+			var sim := BattleSim.new(board_rules, rules, s as BattleSim.Strategy)
+			var runs: Array[Dictionary] = []
+			for i in lvl_fights:
+				runs.append(sim.play_level(lvl, first_seed + n * 1000 + i))
+			by_strat[s] = runs
+		var smart_runs: Array = by_strat.get(BattleSim.Strategy.SMART, [])
+		var rand_runs: Array = by_strat.get(BattleSim.Strategy.RANDOM, [])
+		var smart_wins := smart_runs.filter(func(r: Dictionary) -> bool: return r["outcome"] == BattleState.Outcome.WON)
+		var rand_wins := rand_runs.filter(func(r: Dictionary) -> bool: return r["outcome"] == BattleState.Outcome.WON)
+		var avg_gold: int = roundi(_sum(smart_wins, "gold") / maxf(smart_wins.size(), 1.0)) if not smart_runs.is_empty() else 12
+		if n >= from_lvl:
+			var hp_losses := smart_runs.filter(func(r: Dictionary) -> bool: return r["outcome"] == BattleState.Outcome.LOST and int(r["hero_hp"]) == 0).size()
+			var turn_losses := smart_runs.size() - smart_wins.size() - hp_losses
+			var tag := "BOSS" if lvl.boss else ("HARD" if lvl.hard else ("BONUS" if lvl.bonus else ("UNARM" if lvl.unarmed_mode else ("GOAL" if not lvl.kill else "NORM"))))
+			var gear_label := "unarmed" if lvl.unarmed_mode else "%s/%s" % [Gear.best(camp.owned, "outfit"), rules.skill]
+			var s_pct := "%d%%" % roundi(100.0 * smart_wins.size() / smart_runs.size()) if not smart_runs.is_empty() else "-"
+			var r_pct := "%d%%" % roundi(100.0 * rand_wins.size() / rand_runs.size()) if not rand_runs.is_empty() else "-"
+			var moves_arr: Array = smart_wins.map(func(r: Dictionary) -> int: return int(r["moves"]))
+			moves_arr.sort()
+			var med_m := str(_pick(moves_arr, 0.5)) if not moves_arr.is_empty() else "-"
+			var avg_hp := str(roundi(_sum(smart_wins, "hero_hp") / smart_wins.size())) if not smart_wins.is_empty() else "-"
+			var loss_note := " (hp0=%d,t=%d)" % [hp_losses, turn_losses] if (hp_losses + turn_losses) > 0 else ""
+			print("| %d | %s | %s | %s | %s%s | %s | %s | %s | %d (+%d) |" % [
+				n, ",".join(lvl.monsters), tag, gear_label, s_pct, loss_note, r_pct, med_m, avg_hp, avg_gold, camp.gold
+			])
+		camp.finish_fight(str(n), true, camp.gold + maxi(avg_gold, 8), 3)
+
+
+static func _best_skill(camp: Campaign, first_mon: MonsterData) -> String:
+	if first_mon and first_mon.flying and Gear.skill_unlocked("root_bind", camp.cleared):
+		return "root_bind"
+	var outfit_sk := Gear.outfit_skill(camp.worn())
+	if not outfit_sk.is_empty() and Gear.best(camp.owned, "outfit") == "royal":
+		return outfit_sk
+	for cand in ["shield_charge", "thunder_slash", "armor_breaker"]:
+		if Gear.skill_unlocked(cand, camp.cleared) or cand == Gear.outfit_skill(camp.worn()):
+			return cand
+	return Gear.STARTING_SKILL

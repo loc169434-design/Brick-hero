@@ -206,6 +206,7 @@ func end_turn(mud_hit: bool, _turn_info := {}) -> Dictionary:
 	var events := {"bombs": [], "potions": [], "mud": null, "toads": 0, "fire_damage": 0, "fires": [], "thorn": null}
 	var muds: Array[Vector2i] = []
 	var fire_sources: Array[Vector2i] = []
+	var fire_count := 0
 	var thorns: Array[Vector2i] = []
 	for y in board.rows:
 		for x in board.columns:
@@ -219,6 +220,7 @@ func end_turn(mud_hit: bool, _turn_info := {}) -> Dictionary:
 					cell.locked_color = Cell.NO_COLOR
 					cell.lock_turns = 0
 			if cell.fire > 0:
+				fire_count += 1
 				events["fire_damage"] += 1
 				cell.fire -= 1
 				if cell.fire <= 0:
@@ -254,8 +256,9 @@ func end_turn(mud_hit: bool, _turn_info := {}) -> Dictionary:
 					events["mud"] = q
 					break
 				board.set_cell(q, Cell.new(_rng.randi_range(0, Cell.COLOR_COUNT - 1)))
-	if not fire_sources.is_empty():
-		for p in fire_sources:
+	if not fire_sources.is_empty() and fire_count < 6:
+		while not fire_sources.is_empty():
+			var p: Vector2i = fire_sources.pop_at(_rng.randi_range(0, fire_sources.size() - 1))
 			var spots: Array[Vector2i] = []
 			for d in Resolver.NEIGHBORS:
 				var q: Vector2i = p + d
@@ -266,6 +269,7 @@ func end_turn(mud_hit: bool, _turn_info := {}) -> Dictionary:
 				var q: Vector2i = spots[_rng.randi_range(0, spots.size() - 1)]
 				board.get_cell(q).fire = 2
 				events["fires"].append(q)
+				break
 	if not thorns.is_empty() and thorns.size() < 24:
 		thorns.shuffle()
 		for p in thorns:

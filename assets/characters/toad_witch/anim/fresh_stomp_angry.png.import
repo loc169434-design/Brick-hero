@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0k43tu6mqkug"
-path.s3tc="res://.godot/imported/fresh_stomp_angry.png-c917d503ff4fc5a48a318525eccef8c5.s3tc.ctex"
+path="res://.godot/imported/fresh_stomp_angry.png-c917d503ff4fc5a48a318525eccef8c5.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/toad_witch/anim/fresh_stomp_angry.png"
-dest_files=["res://.godot/imported/fresh_stomp_angry.png-c917d503ff4fc5a48a318525eccef8c5.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_stomp_angry.png-c917d503ff4fc5a48a318525eccef8c5.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -35,7 +35,7 @@ func _exit_tree() -> void:
 func impact(strength: float, freeze := 0.0) -> void:
 	trauma = minf(trauma + strength, 1.0)
 	if strength >= vibrate_from:
-		Input.vibrate_handheld(roundi(30 + 70 * minf(strength, 1.0)))
+		Haptics.impact(strength)
 	if freeze > 0.0:
 		_hit_stop(freeze)
 

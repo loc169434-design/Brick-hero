@@ -13,7 +13,8 @@ config_version=5
 config/name="Brickbound Hero"
 run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/store/app_icon_1024.png"
+boot_splash/image="res://assets/ui/store/splash_1080x1920.png"
 
 [display]
 

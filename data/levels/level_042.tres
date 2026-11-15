@@ -13,5 +13,5 @@ kill = false
 board_shape = "pyramid"
 bonus = true
 gold_multiplier = 2.0
-gold_target = 90
+gold_target = 45
 chapter = 4

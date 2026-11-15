@@ -5,6 +5,8 @@ extends Node
 signal fight_over(won: bool, gold: int)
 ## A booster was used up; `boosters` already counts one less.
 signal booster_used(id: String)
+## Player pressed the top Pause button during battle.
+signal pause_requested
 ## Runs the fights in order: feeds each finished move to the BattleState, shows the result
 ## above the board, makes the board's tiles react, and ends the board when a fight is decided.
 ## The skill bar's button spends a full rage bar on the hero skill, between moves, and the
@@ -65,11 +67,19 @@ var encounter_index := 0
 var _advance_on_restart := false
 var _base_rules: BattleRules
 var _base_encounters: Array[MonsterData] = []
+var _pause_layer: CanvasLayer
+var _pause_button: Button
+var _base_skill_y := 1700.0
+var _base_booster_y := 1706.0
 
 
 func _ready() -> void:
 	_base_rules = rules
 	_base_encounters = encounters.duplicate()
+	if skill_bar:
+		_base_skill_y = skill_bar.position.y
+	if booster_bar:
+		_base_booster_y = booster_bar.position.y
 	board.move_finished.connect(_on_move_finished)
 	board.smashed.connect(_on_smashed)
 	if booster_bar:
@@ -85,7 +95,74 @@ func _ready() -> void:
 		skill_bar.pressed.connect(_on_skill_pressed.bind(1))
 		if skill_bar.has_signal("second_pressed"):
 			skill_bar.second_pressed.connect(_on_skill_pressed.bind(2))
+	_build_pause_hud()
+	_apply_safe_area()
+	var viewport := get_viewport()
+	if viewport:
+		viewport.size_changed.connect(_apply_safe_area)
 	_start()
+
+
+func _build_pause_hud() -> void:
+	_pause_layer = CanvasLayer.new()
+	_pause_layer.layer = 5
+	add_child(_pause_layer)
+	_pause_button = Button.new()
+	_pause_button.text = "⏸"
+	_pause_button.size = Vector2(72, 72)
+	_pause_button.focus_mode = Control.FOCUS_NONE
+	_pause_button.add_theme_font_size_override("font_size", 34)
+	_pause_button.add_theme_color_override("font_color", MapView.PAPER)
+	for s_name in ["normal", "hover", "pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(MapView.INK, 1.0 if s_name == "pressed" else 0.85)
+		style.border_color = MapView.GOLD
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(36)
+		_pause_button.add_theme_stylebox_override(s_name, style)
+	_pause_button.pressed.connect(_on_pause_pressed)
+	_pause_layer.add_child(_pause_button)
+
+
+func _apply_safe_area() -> void:
+	var margins := SafeArea.current()
+	var top_y := SafeArea.hud_top(BattleView.HERO_BAR.y, 8.0, margins)
+	if _pause_button:
+		_pause_button.position = Vector2(BattleView.SIZE.x - 72.0 - 20.0 - float(margins["right"]), top_y + 84.0)
+	var lift := maxf(0.0, float(margins["bottom"]) - 28.0)
+	if skill_bar:
+		skill_bar.position.y = _base_skill_y - lift
+	if booster_bar:
+		booster_bar.position.y = _base_booster_y - lift
+	if battle_view and battle_view._overlay:
+		battle_view._overlay.queue_redraw()
+		board.orb_targets = battle_view.orb_targets()
+
+
+func _on_pause_pressed() -> void:
+	if state == null:
+		return
+	Sfx.play(&"tick")
+	if pause_requested.get_connections().size() > 0:
+		pause_requested.emit()
+		return
+	var shell := MobileShell.instance()
+	if shell == null:
+		return
+	var tree := get_tree()
+	if tree:
+		tree.paused = true
+	shell.open_pause(
+		func() -> void:
+			if is_inside_tree():
+				get_tree().paused = false,
+		func() -> void:
+			if is_inside_tree():
+				get_tree().paused = false
+			if return_to_map:
+				fight_over.emit(state.outcome == BattleState.Outcome.WON, state.gold),
+		return_to_map
+	)
 
 
 ## The booster buttons light up and dim as the board gets busy and free again.

@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfxmmypp104yv"
-path.s3tc="res://.godot/imported/node_petal.png-b47da4efbe55550e73f30f2cb5c6dc5d.s3tc.ctex"
+path="res://.godot/imported/node_petal.png-b47da4efbe55550e73f30f2cb5c6dc5d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/campaign/node_petal.png"
-dest_files=["res://.godot/imported/node_petal.png-b47da4efbe55550e73f30f2cb5c6dc5d.s3tc.ctex"]
+dest_files=["res://.godot/imported/node_petal.png-b47da4efbe55550e73f30f2cb5c6dc5d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

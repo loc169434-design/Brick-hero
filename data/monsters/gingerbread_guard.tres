@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = "gingerbread_guard"
 display_name = "Lính Bánh Gừng"
-max_hp = 34
-attack = 9
+max_hp = 46
+attack = 14
 countdown = 3
 split_into = "gingerbread_mini"
 split_count = 2

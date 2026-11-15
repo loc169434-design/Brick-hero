@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2uq0fmht6vr0"
-path.s3tc="res://.godot/imported/fresh_hurt.png-238b6c671c2bf4e44f574185f66f5b77.s3tc.ctex"
+path="res://.godot/imported/fresh_hurt.png-238b6c671c2bf4e44f574185f66f5b77.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/hero_rookie/anim/frost/fresh_hurt.png"
-dest_files=["res://.godot/imported/fresh_hurt.png-238b6c671c2bf4e44f574185f66f5b77.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_hurt.png-238b6c671c2bf4e44f574185f66f5b77.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -19,6 +19,8 @@ signal bought(id: String)
 signal dressed(id: String)
 ## Another skill was picked: the campaign changed and should be saved.
 signal skill_picked(id: String)
+## Second skill slot changed (unlocked after beating level 58).
+signal second_skill_picked(id: String)
 
 const SCREEN := Vector2(1080, 1920)
 const BACKGROUND := "res://assets/bg/forge.png"
@@ -79,11 +81,11 @@ const ROW_ICON := 78.0
 const ROW_X := 370.0
 const ROW_Y0 := 1462.0
 const ROW_STEP := 86.0
-## The skill buttons over the hero: round, three to a row, the picked one named above them.
-const SKILL_FIRST := Vector2(110, 1522)
-const SKILL_STEP := Vector2(90, 72)
-const SKILL_COLUMNS := 3
-const SKILL_RADIUS := 30.0
+## The skill buttons over the hero: round, four to a row so all Act 1-3 skills fit above the portrait.
+const SKILL_FIRST := Vector2(102, 1516)
+const SKILL_STEP := Vector2(66, 58)
+const SKILL_COLUMNS := 4
+const SKILL_RADIUS := 24.0
 ## What the smith says about each skill when it's picked.
 const SKILL_LINES := {
 	"armor_breaker": "Phá Giáp: bóc khiên rồi chém mạnh!",
@@ -92,6 +94,7 @@ const SKILL_LINES := {
 	"iron_guard": "Hộ Thể: đỡ bớt đòn tới của quái!",
 	"blade_vortex": "Phong Kiếm: xoay ba vòng chém!",
 	"starfall_strike": "Tinh Kiếm: xuyên thẳng qua khiên!",
+	"root_bind": "Rễ Cây: trói quái, kéo quái bay xuống đất!",
 	"tumble_cut": "Lộn Chém: lộn một vòng, chém bay cả độc!",
 	"shield_charge": "Khiên Phá: húc vỡ hai lớp khiên!",
 	"royal_rally": "Hiệu Lệnh: hồi máu, ba lượt sau chém mạnh!",
@@ -156,6 +159,10 @@ var _front: Node2D
 var _hero: CharacterRig
 var _hud_layer: CanvasLayer
 var _hud: Node2D
+var _back_button: Button
+var _future_badges := {}
+var _future_tab_badge: Label
+var _skill_slot_tab := 1
 var _icons := {}
 var _time := 0.0
 
@@ -224,24 +231,77 @@ func _ready() -> void:
 	_hero.scale = Vector2.ONE * HERO_SCALE
 	_hud_layer.add_child(_hero)
 	_hero.setup("hero_rookie", 1)
-	var back := Button.new()
-	back.text = "◀"
-	back.position = Vector2(36, 36)
-	back.size = Vector2(96, 96)
-	back.focus_mode = Control.FOCUS_NONE
-	back.add_theme_font_size_override("font_size", 48)
-	back.add_theme_color_override("font_color", PAPER)
+	_back_button = Button.new()
+	_back_button.text = "◀"
+	_back_button.size = Vector2(96, 96)
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.add_theme_font_size_override("font_size", 48)
+	_back_button.add_theme_color_override("font_color", PAPER)
 	for state in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(INK, 1.0 if state == "pressed" else 0.85)
 		style.border_color = GOLD
 		style.set_border_width_all(4)
 		style.set_corner_radius_all(48)
-		back.add_theme_stylebox_override(state, style)
-	back.pressed.connect(func() -> void:
+		_back_button.add_theme_stylebox_override(state, style)
+	_back_button.pressed.connect(func() -> void:
 		if _forging.is_empty():
 			closed.emit())
-	_hud_layer.add_child(back)
+	_hud_layer.add_child(_back_button)
+	for slot: String in Gear.SLOTS:
+		var badge := ComingSoonDialog.make_locked_badge("Sắp có", 20)
+		badge.visible = false
+		_hud_layer.add_child(badge)
+		_future_badges[slot] = badge
+	_future_tab_badge = ComingSoonDialog.make_locked_badge("Sắp có", 18)
+	_future_tab_badge.visible = true
+	_hud_layer.add_child(_future_tab_badge)
+	_layout_safe_hud()
+	var viewport := get_viewport()
+	if viewport:
+		viewport.size_changed.connect(_layout_safe_hud)
+
+
+func _top_offset() -> float:
+	var margins := SafeArea.current()
+	return maxf(0.0, SafeArea.hud_top(36.0, 12.0, margins) - 36.0)
+
+
+func _bottom_lift() -> float:
+	var margins := SafeArea.current()
+	return maxf(0.0, float(margins["bottom"]) - 28.0)
+
+
+func _shelf_rect() -> Rect2:
+	return Rect2(SHELF.position + Vector2(0, _top_offset()), SHELF.size)
+
+
+func _board_rect() -> Rect2:
+	return Rect2(BOARD.position - Vector2(0, _bottom_lift()), BOARD.size)
+
+
+func _hero_tap_rect() -> Rect2:
+	return Rect2(HERO_TAP.position - Vector2(0, _bottom_lift()), HERO_TAP.size)
+
+
+func _hero_feet() -> Vector2:
+	return HERO_FEET - Vector2(0, _bottom_lift())
+
+
+func _skill_tab_rect(slot_index: int) -> Rect2:
+	var y := 1412.0 - _bottom_lift()
+	return Rect2(64.0 if slot_index == 1 else 202.0, y, 130.0, 34.0)
+
+
+func _layout_safe_hud() -> void:
+	var margins := SafeArea.current()
+	var top_off := _top_offset()
+	if _back_button:
+		_back_button.position = Vector2(36.0 + float(margins["left"]), 36.0 + top_off)
+	if _hero:
+		_hero.position = _hero_feet()
+	if _future_tab_badge:
+		_future_tab_badge.position = Vector2(890.0, _board_rect().position.y - 18.0)
 
 
 func show_campaign(p_campaign: Campaign) -> void:
@@ -292,6 +352,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.position.distance_to(_shelf_spot(id)) < SHELF_RADIUS + 30:
 			_on_booster_tapped(id)
 			return
+	for slot_idx in [1, 2]:
+		if _skill_tab_rect(slot_idx).has_point(event.position):
+			_on_skill_slot_tab_tapped(slot_idx)
+			return
 	for id: String in Gear.SKILL_AFTER:
 		if event.position.distance_to(_skill_spot(id)) <= SKILL_RADIUS + 8:
 			_on_skill_tapped(id)
@@ -299,7 +363,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _own_skill_row().has_point(event.position):
 		_on_own_skill_tapped()
 		return
-	if HERO_TAP.has_point(event.position):
+	if _hero_tap_rect().has_point(event.position):
 		_on_hero_tapped()
 		return
 	for slot: String in Gear.SLOTS:
@@ -348,9 +412,44 @@ func _on_hero_tapped() -> void:
 	dressed.emit(next)
 
 
+func _on_skill_slot_tab_tapped(slot_idx: int) -> void:
+	if slot_idx == 2 and not campaign.has_skill_2_slot():
+		Sfx.play(&"untick")
+		_say("Thắng màn %s để mở Ô Chiêu 2!" % Gear.SKILL_2_AFTER)
+		return
+	_skill_slot_tab = slot_idx
+	Sfx.play(&"tick")
+	if slot_idx == 2:
+		var name_2: String = BattleState.SKILLS.get(campaign.skill_2, "")
+		_say("Ô Chiêu 2: %s (chạm để đổi hoặc bỏ)" % (name_2 if name_2 else "chưa chọn"))
+	else:
+		_say("Ô Chiêu 1: " + String(BattleState.SKILLS.get(campaign.skill, "")))
+
+
 ## A learned skill is picked (and explained); a locked one says which fight teaches it.
 func _on_skill_tapped(id: String) -> void:
 	var title: String = BattleState.SKILLS[id]
+	if _skill_slot_tab == 2 and campaign.has_skill_2_slot():
+		if campaign.skill_2 == id:
+			campaign.pick_skill_2("")
+			Sfx.play(&"untick")
+			second_skill_picked.emit("")
+			_say("Đã bỏ Chiêu 2!")
+			return
+		if id == campaign.skill:
+			Sfx.play(&"untick")
+			_say("%s đang dùng ở Ô 1 rồi!" % title)
+			return
+		if not campaign.pick_skill_2(id):
+			Sfx.play(&"untick")
+			_say("Qua màn %s để học %s!" % [Gear.SKILL_AFTER.get(id, "?"), title])
+			return
+		Sfx.play(&"charge")
+		_hero.react(&"cheer", 1.0)
+		_picked_t = 1.0
+		second_skill_picked.emit(id)
+		_say("Chiêu 2 · " + SKILL_LINES.get(id, title))
+		return
 	if not campaign.pick_skill(id):
 		Sfx.play(&"untick")
 		_say("Qua màn %s để học %s!" % [Gear.SKILL_AFTER[id], title])
@@ -391,17 +490,18 @@ func _on_booster_tapped(id: String) -> void:
 
 
 func _shelf_spot(id: String) -> Vector2:
-	return SHELF_FIRST + Vector2(SHELF_STEP * Boosters.ORDER.find(id), 0)
+	return SHELF_FIRST + Vector2(SHELF_STEP * Boosters.ORDER.find(id), _top_offset())
 
 
 ## The booster shelf: a dark plank, each booster on a round badge popping when just bought,
 ## how many are in the bag, and its price on a tag below.
 func _draw_shelf() -> void:
-	_box(_hud, SHELF, Color(0.16, 0.09, 0.05, 0.82), 28)
+	var shelf := _shelf_rect()
+	_box(_hud, shelf, Color(0.16, 0.09, 0.05, 0.82), 28)
 	var title := "ĐỒ HỖ TRỢ"
 	var title_width := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	_hud.draw_string_outline(_font, Vector2(SHELF.get_center().x - title_width / 2, SHELF.position.y + 36), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, INK)
-	_hud.draw_string(_font, Vector2(SHELF.get_center().x - title_width / 2, SHELF.position.y + 36), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, GOLD)
+	_hud.draw_string_outline(_font, Vector2(shelf.get_center().x - title_width / 2, shelf.position.y + 36), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, INK)
+	_hud.draw_string(_font, Vector2(shelf.get_center().x - title_width / 2, shelf.position.y + 36), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, GOLD)
 	for id: String in Boosters.ORDER:
 		var center := _shelf_spot(id)
 		var pop: float = _shelf_pop.get(id, 0.0)
@@ -433,7 +533,7 @@ func _draw_shelf() -> void:
 
 func _skill_spot(id: String) -> Vector2:
 	var i := Gear.SKILL_AFTER.keys().find(id)
-	return SKILL_FIRST + Vector2(i % SKILL_COLUMNS, i / SKILL_COLUMNS) * SKILL_STEP
+	return SKILL_FIRST + Vector2(i % SKILL_COLUMNS, i / SKILL_COLUMNS) * SKILL_STEP - Vector2(0, _bottom_lift())
 
 
 func _locked_reason(id: String) -> String:
@@ -895,16 +995,17 @@ func _draw_bubble(text: String, alpha: float) -> void:
 
 ## Where `slot`'s piece sits on the gear board.
 func _slot_center(slot: String) -> Vector2:
-	return Vector2(ROW_X + ROW_ICON / 2 + 6, ROW_Y0 + Gear.SLOTS.find(slot) * ROW_STEP)
+	return Vector2(ROW_X + ROW_ICON / 2 + 6, ROW_Y0 - _bottom_lift() + Gear.SLOTS.find(slot) * ROW_STEP)
 
 
 func _own_skill_center() -> Vector2:
-	return Vector2(ROW_X + ROW_ICON / 2 + 6, ROW_Y0 + OWN_SKILL_ROW * ROW_STEP + 12)
+	return Vector2(ROW_X + ROW_ICON / 2 + 6, ROW_Y0 - _bottom_lift() + OWN_SKILL_ROW * ROW_STEP + 12)
 
 
 func _own_skill_row() -> Rect2:
 	var center := _own_skill_center()
-	return Rect2(Vector2(ROW_X - 12, center.y - ROW_STEP / 2), Vector2(BOARD.end.x - 30 - ROW_X, ROW_STEP))
+	var board := _board_rect()
+	return Rect2(Vector2(ROW_X - 12, center.y - ROW_STEP / 2), Vector2(board.end.x - 30 - ROW_X, ROW_STEP))
 
 
 func _draw_hud() -> void:
@@ -919,10 +1020,20 @@ func _draw_hud() -> void:
 			var ladder := Gear.ladder(slot)
 			best = ladder[ladder.find(_forging) - 1] if ladder.find(_forging) > 0 else ""
 		_draw_row(slot, best)
+		var badge: Label = _future_badges.get(slot)
+		if badge:
+			var peg_id: String = _hanging.get(slot, "")
+			var after: String = String(Gear.ITEMS.get(peg_id, {}).get("after", "")) if peg_id else ""
+			var is_future := not flying and not peg_id.is_empty() and not campaign.owned.has(peg_id) and not after.is_empty() and not Campaign.has_level(after)
+			badge.visible = is_future
+			if is_future:
+				badge.position = Vector2(_peg(slot).x - 42.0, TAG_Y - 78.0)
+	if _future_tab_badge:
+		_future_tab_badge.visible = not flying
 	_draw_skills()
 	_draw_own_skill()
 	if _owned_outfits().size() > 1 and not flying:
-		_text(_hud, "◀ chạm để đổi bộ ▶", HERO_FEET + Vector2(0, 19), 20, INK)
+		_text(_hud, "◀ chạm để đổi bộ ▶", _hero_feet() + Vector2(0, 19), 20, INK)
 	if not flying:
 		_draw_shelf()
 	if flying and _camera.zoom.x <= 1.001:
@@ -935,22 +1046,23 @@ func _draw_hud() -> void:
 ## A wooden frame round a sheet of parchment, a red ribbon with its title across the top, and a
 ## patch of shade for the hero to stand on.
 func _draw_board() -> void:
-	_box(_hud, Rect2(BOARD.position + Vector2(0, 10), BOARD.size), Color(0, 0, 0, 0.35), 36)
-	_box(_hud, BOARD.grow(5), INK, 40)
-	_box(_hud, BOARD, WOOD_DARK, 36)
-	_box(_hud, Rect2(BOARD.position, Vector2(BOARD.size.x, BOARD.size.y * 0.5)), WOOD, 36)
-	var sheet := BOARD.grow(-18)
+	var board := _board_rect()
+	_box(_hud, Rect2(board.position + Vector2(0, 10), board.size), Color(0, 0, 0, 0.35), 36)
+	_box(_hud, board.grow(5), INK, 40)
+	_box(_hud, board, WOOD_DARK, 36)
+	_box(_hud, Rect2(board.position, Vector2(board.size.x, board.size.y * 0.5)), WOOD, 36)
+	var sheet := board.grow(-18)
 	_box(_hud, sheet.grow(3), Color(INK, 0.8), 26)
 	_box(_hud, sheet, PARCHMENT, 24)
 	_box(_hud, Rect2(sheet.position + Vector2(10, 10), Vector2(sheet.size.x - 20, 10)), Color(1, 1, 1, 0.35), 5)
 	# The hero's corner, shaded, with an oval of shadow at his feet.
 	_box(_hud, Rect2(sheet.position + Vector2(14, 60), Vector2(ROW_X - sheet.position.x - 38, sheet.size.y - 76)), Color(WOOD, 0.14), 20)
-	_hud.draw_set_transform(HERO_FEET + Vector2(0, -4), 0.0, Vector2(1.0, 0.22))
+	_hud.draw_set_transform(_hero_feet() + Vector2(0, -4), 0.0, Vector2(1.0, 0.22))
 	for i in 3:
 		_hud.draw_circle(Vector2.ZERO, 110.0 * (1.0 - i * 0.25), Color(0, 0, 0, 0.1))
 	_hud.draw_set_transform(Vector2.ZERO)
 	# The ribbon: tails tucked behind, a band in front.
-	var center := Vector2(SCREEN.x / 2, BOARD.position.y + 2)
+	var center := Vector2(SCREEN.x / 2, board.position.y + 2)
 	for side: float in [-1.0, 1.0]:
 		var tail := PackedVector2Array([center + Vector2(side * 150, -18), center + Vector2(side * 230, -18), center + Vector2(side * 205, 12), center + Vector2(side * 230, 42), center + Vector2(side * 150, 42)])
 		_hud.draw_colored_polygon(tail, RIBBON.darkened(0.35))
@@ -961,21 +1073,41 @@ func _draw_board() -> void:
 	_box(_hud, band, RIBBON, 10)
 	_box(_hud, Rect2(band.position + Vector2(8, 6), Vector2(band.size.x - 16, 8)), Color(1, 1, 1, 0.22), 4)
 	_text(_hud, "TRANG BỊ", center + Vector2(0, 14), 40, PAPER)
+	# Future feature pill beside the ribbon (e.g. Khảm Ngọc, upcoming act).
+	var soon_tab := Rect2(Vector2(748, board.position.y - 26), Vector2(146, 44))
+	_box(_hud, soon_tab.grow(3), INK, 12)
+	_box(_hud, soon_tab, Color(0.28, 0.22, 0.18), 10)
+	_text(_hud, "KHẢM NGỌC", soon_tab.get_center() + Vector2(0, 8), 20, Color(PAPER, 0.65))
 
 
-## The skill buttons over the hero: the one he takes glows red and gold, a learned one is plain
-## wood, a locked one is dim with a padlock.
+## The skill buttons over the hero: the active one glows red and gold, the 2nd skill glows cyan,
+## learned skills are wood, locked ones are dimmed with a padlock.
 func _draw_skills() -> void:
+	for slot_idx: int in [1, 2]:
+		var tab := _skill_tab_rect(slot_idx)
+		var unlocked: bool = slot_idx == 1 or campaign.has_skill_2_slot()
+		var active: bool = _skill_slot_tab == slot_idx and unlocked
+		_box(_hud, tab.grow(2), GOLD if active else INK, 12)
+		_box(_hud, tab, RIBBON if active else (WOOD if unlocked else Color(WOOD_DARK, 0.6)), 10)
+		var label := "Ô 1" if slot_idx == 1 else ("Ô 2" if unlocked else "Ô 2 🔒")
+		_text(_hud, label, tab.get_center() + Vector2(0, 7), 20, GOLD if active else (PAPER if unlocked else Color(PAPER, 0.55)))
 	var middle := SKILL_FIRST.x + SKILL_STEP.x * (SKILL_COLUMNS - 1) / 2.0
-	_text(_hud, "CHIÊU: " + String(BattleState.SKILLS.get(campaign.skill, "")), Vector2(middle, SKILL_FIRST.y - SKILL_RADIUS - 14), 24, WOOD_DARK)
+	var header := "CHIÊU 1: " + String(BattleState.SKILLS.get(campaign.skill, ""))
+	if _skill_slot_tab == 2 and campaign.has_skill_2_slot():
+		header = "CHIÊU 2: " + (String(BattleState.SKILLS.get(campaign.skill_2, "")) if campaign.skill_2 else "Chưa chọn")
+	_text(_hud, header, Vector2(middle, SKILL_FIRST.y - _bottom_lift() - SKILL_RADIUS - 12), 22, WOOD_DARK)
 	for id: String in Gear.SKILL_AFTER:
 		var center := _skill_spot(id)
-		var picked := campaign.skill == id
+		var picked_1 := campaign.skill == id
+		var picked_2 := campaign.skill_2 == id
+		var picked := picked_1 or picked_2
 		var learned := Gear.skill_unlocked(id, campaign.cleared)
-		var radius := SKILL_RADIUS + (4.0 * sin(_picked_t * PI) if picked else 0.0)
-		_hud.draw_circle(center, radius + 5, GOLD if picked else INK)
-		_hud.draw_circle(center, radius, RIBBON if picked else (WOOD if learned else Color(WOOD_DARK, 0.55)))
-		SkillBar.draw_icon(_hud, id, center, radius * 0.9, GOLD if picked else (PAPER if learned else Color(PAPER, 0.35)), Color.WHITE if learned else LOCKED_TINT)
+		var radius := SKILL_RADIUS + (3.5 * sin(_picked_t * PI) if picked else 0.0)
+		var rim := GOLD if picked_1 else (Color(0.35, 0.85, 0.95) if picked_2 else INK)
+		var fill := RIBBON if picked_1 else (Color(0.14, 0.42, 0.56) if picked_2 else (WOOD if learned else Color(WOOD_DARK, 0.55)))
+		_hud.draw_circle(center, radius + 4, rim)
+		_hud.draw_circle(center, radius, fill)
+		SkillBar.draw_icon(_hud, id, center, radius * 0.9, GOLD if picked_1 else (Color(0.75, 0.95, 1.0) if picked_2 else (PAPER if learned else Color(PAPER, 0.35))), Color.WHITE if learned else LOCKED_TINT)
 		if not learned:
 			_draw_padlock_on(_hud, center + Vector2(radius * 0.6, radius * 0.6), Color(PAPER, 0.8))
 
@@ -995,7 +1127,7 @@ func _draw_own_skill() -> void:
 		_hud.draw_string(_font, Vector2(text_x, center.y - 4), "Tuyệt kĩ: chưa có", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(INK, 0.45))
 		_hud.draw_string(_font, Vector2(text_x, center.y + 28), "Mỗi bộ giáp có một tuyệt kĩ riêng", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(WOOD_DARK, 0.5))
 		return
-	var picked := campaign.skill == id
+	var picked := campaign.skill == id or campaign.skill_2 == id
 	var ring: Color = OUTFIT_COLORS.get(worn, GOLD)
 	var radius := ROW_ICON / 2 + (4.0 * sin(_picked_t * PI) if picked else 0.0)
 	if picked:
@@ -1015,7 +1147,7 @@ func _draw_row(slot: String, best: String) -> void:
 	var center := _slot_center(slot)
 	var i := Gear.SLOTS.find(slot)
 	var bounce := 1.0 + 0.25 * sin(_landed_t * PI) if slot == _landed else 1.0
-	var row := Rect2(Vector2(ROW_X - 12, center.y - ROW_STEP / 2 + 4), Vector2(BOARD.end.x - 30 - ROW_X, ROW_STEP - 8))
+	var row := Rect2(Vector2(ROW_X - 12, center.y - ROW_STEP / 2 + 4), Vector2(_board_rect().end.x - 30 - ROW_X, ROW_STEP - 8))
 	if slot == _landed and _landed_t > 0.0:
 		_box(_hud, row, Color(GOLD, 0.45 * _landed_t), 18)
 	if i > 0:
@@ -1035,9 +1167,10 @@ func _draw_row(slot: String, best: String) -> void:
 
 
 func _draw_purse() -> void:
+	var margins := SafeArea.current()
 	var text := str(campaign.gold)
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 48).x
-	var box := Rect2(Vector2(SCREEN.x - width - 150, 36), Vector2(width + 116, 78))
+	var box := Rect2(Vector2(SCREEN.x - width - 150.0 - float(margins["right"]), 36.0 + _top_offset()), Vector2(width + 116, 78))
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(INK, 0.82)
 	style.border_color = GOLD

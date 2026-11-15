@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/splinters.png-e8cea068aa7a4cb1dfca8a0a4add8df
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

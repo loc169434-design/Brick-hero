@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0v4rgg5hx6o7"
-path.s3tc="res://.godot/imported/fresh_defeat.png-173c34330425613aeb0bb8ee45bc4b54.s3tc.ctex"
+path="res://.godot/imported/fresh_defeat.png-173c34330425613aeb0bb8ee45bc4b54.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/swamp_spider/anim/fresh_defeat.png"
-dest_files=["res://.godot/imported/fresh_defeat.png-173c34330425613aeb0bb8ee45bc4b54.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_defeat.png-173c34330425613aeb0bb8ee45bc4b54.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

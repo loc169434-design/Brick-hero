@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qox4qhb6jhkn"
-path.s3tc="res://.godot/imported/talk.png-bd9a72847e391bed0edfe463b370798e.s3tc.ctex"
+path="res://.godot/imported/talk.png-bd9a72847e391bed0edfe463b370798e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/swamp_old_man/talk.png"
-dest_files=["res://.godot/imported/talk.png-bd9a72847e391bed0edfe463b370798e.s3tc.ctex"]
+dest_files=["res://.godot/imported/talk.png-bd9a72847e391bed0edfe463b370798e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

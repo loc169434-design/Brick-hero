@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brcx60rmvpotg"
-path.s3tc="res://.godot/imported/poison_toad_break.png-b3deedfed245ac0a248a4353284631a7.s3tc.ctex"
+path="res://.godot/imported/poison_toad_break.png-b3deedfed245ac0a248a4353284631a7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/board/obstacles/poison_toad_break.png"
-dest_files=["res://.godot/imported/poison_toad_break.png-b3deedfed245ac0a248a4353284631a7.s3tc.ctex"]
+dest_files=["res://.godot/imported/poison_toad_break.png-b3deedfed245ac0a248a4353284631a7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

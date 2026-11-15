@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdhl4qcn0ngl8"
-path.s3tc="res://.godot/imported/fresh_attack.png-108c77211e608720fadd965bc54aeacc.s3tc.ctex"
+path="res://.godot/imported/fresh_attack.png-108c77211e608720fadd965bc54aeacc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/orc_chief_enraged/anim/fresh_attack.png"
-dest_files=["res://.godot/imported/fresh_attack.png-108c77211e608720fadd965bc54aeacc.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_attack.png-108c77211e608720fadd965bc54aeacc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

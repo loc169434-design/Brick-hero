@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ulv8hji25kn7"
-path.s3tc="res://.godot/imported/yellow_hurt.png-beec9ccd75d25ff01708c27b2a7931ff.s3tc.ctex"
+path="res://.godot/imported/yellow_hurt.png-beec9ccd75d25ff01708c27b2a7931ff.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/tiles/swamp_b/animations/yellow_hurt.png"
-dest_files=["res://.godot/imported/yellow_hurt.png-beec9ccd75d25ff01708c27b2a7931ff.s3tc.ctex"]
+dest_files=["res://.godot/imported/yellow_hurt.png-beec9ccd75d25ff01708c27b2a7931ff.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

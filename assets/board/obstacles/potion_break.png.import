@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctsm72rr6aqla"
-path.s3tc="res://.godot/imported/potion_break.png-c82b8525bf67f5e37131ba00d4024f77.s3tc.ctex"
+path="res://.godot/imported/potion_break.png-c82b8525bf67f5e37131ba00d4024f77.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/board/obstacles/potion_break.png"
-dest_files=["res://.godot/imported/potion_break.png-c82b8525bf67f5e37131ba00d4024f77.s3tc.ctex"]
+dest_files=["res://.godot/imported/potion_break.png-c82b8525bf67f5e37131ba00d4024f77.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkcfqxn6vd4qv"
-path.s3tc="res://.godot/imported/fresh_defeat.png-d63e7fe7728ef1f7cda583df7b5dee3c.s3tc.ctex"
+path="res://.godot/imported/fresh_defeat.png-d63e7fe7728ef1f7cda583df7b5dee3c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/orc_rock/anim/fresh_defeat.png"
-dest_files=["res://.godot/imported/fresh_defeat.png-d63e7fe7728ef1f7cda583df7b5dee3c.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_defeat.png-d63e7fe7728ef1f7cda583df7b5dee3c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

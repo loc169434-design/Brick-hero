@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhhm65w6q1fj5"
-path.s3tc="res://.godot/imported/fresh_scared.png-740edcf3a581caecd68886a085dd6575.s3tc.ctex"
+path="res://.godot/imported/fresh_scared.png-740edcf3a581caecd68886a085dd6575.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/orc_shield/anim/fresh_scared.png"
-dest_files=["res://.godot/imported/fresh_scared.png-740edcf3a581caecd68886a085dd6575.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_scared.png-740edcf3a581caecd68886a085dd6575.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

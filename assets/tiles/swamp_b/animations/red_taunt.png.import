@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkrld80trauny"
-path.s3tc="res://.godot/imported/red_taunt.png-32f9de0848505538e5d0abe1dc12cf28.s3tc.ctex"
+path="res://.godot/imported/red_taunt.png-32f9de0848505538e5d0abe1dc12cf28.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/tiles/swamp_b/animations/red_taunt.png"
-dest_files=["res://.godot/imported/red_taunt.png-32f9de0848505538e5d0abe1dc12cf28.s3tc.ctex"]
+dest_files=["res://.godot/imported/red_taunt.png-32f9de0848505538e5d0abe1dc12cf28.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

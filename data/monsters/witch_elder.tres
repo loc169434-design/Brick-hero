@@ -6,13 +6,12 @@
 script = ExtResource("1")
 id = "witch_elder"
 display_name = "Bà Cả"
-max_hp = 190
-shield = 8
+max_hp = 195
 shield_layers = 2
-attack = 14
+attack = 15
 countdown = 3
 special = "fire"
-special_power = 2
+special_power = 1
 crit_every = 4
 tile_theme = "gingerbread_house"
 background = "gingerbread_house"

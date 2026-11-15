@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://co3nh8i00a1ew"
-path.s3tc="res://.godot/imported/purple_lose.png-b96c4c8a308b115e67b6f010977d0196.s3tc.ctex"
+path="res://.godot/imported/purple_lose.png-b96c4c8a308b115e67b6f010977d0196.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/tiles/swamp_b/animations/purple_lose.png"
-dest_files=["res://.godot/imported/purple_lose.png-b96c4c8a308b115e67b6f010977d0196.s3tc.ctex"]
+dest_files=["res://.godot/imported/purple_lose.png-b96c4c8a308b115e67b6f010977d0196.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

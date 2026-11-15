@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/frost_armor.png-2fbbe506a98f5433b84996d0c0f5b
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = "gingerbread_mini"
 display_name = "Bánh Gừng Nhỏ"
-max_hp = 16
-attack = 6
+max_hp = 20
+attack = 10
 countdown = 2
 tile_theme = "gingerbread_house"
 background = "gingerbread_house"

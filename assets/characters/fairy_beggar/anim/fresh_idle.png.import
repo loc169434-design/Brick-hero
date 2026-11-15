@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcu0xfjqkwfmv"
-path.s3tc="res://.godot/imported/fresh_idle.png-97a04b6f0b31f035d36b163263b2945b.s3tc.ctex"
+path="res://.godot/imported/fresh_idle.png-97a04b6f0b31f035d36b163263b2945b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/fairy_beggar/anim/fresh_idle.png"
-dest_files=["res://.godot/imported/fresh_idle.png-97a04b6f0b31f035d36b163263b2945b.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_idle.png-97a04b6f0b31f035d36b163263b2945b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

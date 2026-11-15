@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db8mmioy6nsko"
-path.s3tc="res://.godot/imported/segment_02.png-74b66fd45c3219f5d59f0dc7d47c06f3.s3tc.ctex"
+path="res://.godot/imported/segment_02.png-74b66fd45c3219f5d59f0dc7d47c06f3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/bg/campaign/segment_02.png"
-dest_files=["res://.godot/imported/segment_02.png-74b66fd45c3219f5d59f0dc7d47c06f3.s3tc.ctex"]
+dest_files=["res://.godot/imported/segment_02.png-74b66fd45c3219f5d59f0dc7d47c06f3.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

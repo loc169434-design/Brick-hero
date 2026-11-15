@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr600q1dul0wb"
-path.s3tc="res://.godot/imported/fresh_dizzy.png-cb8939d452b843d62b24dcd159d86b2b.s3tc.ctex"
+path="res://.godot/imported/fresh_dizzy.png-cb8939d452b843d62b24dcd159d86b2b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/hero_rookie/anim/leather/fresh_dizzy.png"
-dest_files=["res://.godot/imported/fresh_dizzy.png-cb8939d452b843d62b24dcd159d86b2b.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_dizzy.png-cb8939d452b843d62b24dcd159d86b2b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

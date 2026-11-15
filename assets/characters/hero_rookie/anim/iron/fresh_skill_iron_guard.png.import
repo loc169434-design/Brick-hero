@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pct6tn1bq0dg"
-path.s3tc="res://.godot/imported/fresh_skill_iron_guard.png-fca1d1700680377ef61143d9143591cc.s3tc.ctex"
+path="res://.godot/imported/fresh_skill_iron_guard.png-fca1d1700680377ef61143d9143591cc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/hero_rookie/anim/iron/fresh_skill_iron_guard.png"
-dest_files=["res://.godot/imported/fresh_skill_iron_guard.png-fca1d1700680377ef61143d9143591cc.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_skill_iron_guard.png-fca1d1700680377ef61143d9143591cc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pmxgf1bmk1pd"
-path.s3tc="res://.godot/imported/yellow_lose.png-178bdefb385b7c5f469fb3477fb2c52f.s3tc.ctex"
+path="res://.godot/imported/yellow_lose.png-178bdefb385b7c5f469fb3477fb2c52f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/tiles/swamp_b/animations/yellow_lose.png"
-dest_files=["res://.godot/imported/yellow_lose.png-178bdefb385b7c5f469fb3477fb2c52f.s3tc.ctex"]
+dest_files=["res://.godot/imported/yellow_lose.png-178bdefb385b7c5f469fb3477fb2c52f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

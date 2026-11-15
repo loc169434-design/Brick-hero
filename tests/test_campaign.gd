@@ -5,7 +5,8 @@ const SAVE_TEST := "user://test_campaign.json"
 
 func test_the_map_lists_the_levels_in_order() -> void:
 	var campaign := Campaign.from_map()
-	assert_true(campaign.stops.size() >= 2)
+	assert_eq(campaign.stops.size(), 58, "58 campaign stops across Acts 1-3")
+	assert_eq(campaign.segments, 4, "4 map segments")
 	assert_eq(campaign.stops[0]["id"], "1")
 	assert_eq(campaign.stops[1]["id"], "2")
 

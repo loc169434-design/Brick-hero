@@ -94,7 +94,7 @@ func test_every_level_file_loads_and_names_real_monsters() -> void:
 			if monster and monster.next_phase:
 				assert_true(ResourceLoader.exists("res://data/monsters/%s.tres" % monster.next_phase), monster.next_phase)
 		found += 1
-	assert_true(found >= 18, "act 1 is there")
+	assert_true(found >= 58, "acts 1-3 are all there")
 
 
 func _attack_move() -> MoveResult:
@@ -130,7 +130,7 @@ func test_the_war_drum_speeds_the_attacks_up_to_every_two_moves() -> void:
 
 
 func test_the_story_chapters_after_levels_have_panels_and_captions() -> void:
-	for number in [1, 2, 3]:
+	for number in [1, 2, 3, 4, 5]:
 		assert_true(StoryView.has_chapter(number), "chapter %d" % number)
 		var captions := StoryView._json(StoryView.CAPTIONS % number)
 		var info := StoryView._json(StoryView.STORY_DIR % number + "chapter.json")

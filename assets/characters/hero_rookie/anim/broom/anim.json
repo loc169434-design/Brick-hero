@@ -1,15 +1,13 @@
 {
   "frame_size": [
-    512,
-    512
+    288,
+    288
   ],
   "columns": 4,
   "variant": "broom",
   "facing": 1,
   "wears": [
-    "fresh",
-    "bruised",
-    "battered"
+    "fresh"
   ],
   "clips": {
     "idle": {

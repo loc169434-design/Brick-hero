@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dncmb58c6knxe"
-path.s3tc="res://.godot/imported/fresh_hurt.png-a476991e05e55c7d966e1853de10ac3f.s3tc.ctex"
+path="res://.godot/imported/fresh_hurt.png-a476991e05e55c7d966e1853de10ac3f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/characters/crocodile/anim/fresh_hurt.png"
-dest_files=["res://.godot/imported/fresh_hurt.png-a476991e05e55c7d966e1853de10ac3f.s3tc.ctex"]
+dest_files=["res://.godot/imported/fresh_hurt.png-a476991e05e55c7d966e1853de10ac3f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.65
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

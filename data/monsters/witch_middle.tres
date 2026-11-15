@@ -6,10 +6,9 @@
 script = ExtResource("1")
 id = "witch_middle"
 display_name = "Bà Hai"
-max_hp = 215
-shield = 8
+max_hp = 240
 shield_layers = 2
-attack = 16
+attack = 21
 countdown = 3
 special = "lock_color, thorns"
 special_power = 2

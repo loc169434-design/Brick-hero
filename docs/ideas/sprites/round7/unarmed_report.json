@@ -1,0 +1,487 @@
+{
+  "outfit": "unarmed",
+  "branch": "art/hero-unarmed",
+  "reference": "assets/characters/hero_rookie/anim/fresh_idle.png",
+  "model_sheet": "docs/ideas/sprites/round7/model_sheet.png",
+  "anim_json": "assets/characters/hero_rookie/anim/unarmed/anim.json",
+  "clip_count": 14,
+  "pass": true,
+  "clips": {
+    "idle": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/idle.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 394 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "attack": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/attack.png",
+      "frames": 12,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1536 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 384 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 12 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "combo": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/combo.png",
+      "frames": 16,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x2048 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 382 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 16 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "dash": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/dash.png",
+      "frames": 6,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 384 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 6 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "leap": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/leap.png",
+      "frames": 16,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x2048 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 371 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 16 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "kick": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/kick.png",
+      "frames": 8,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 370 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "drink": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/drink.png",
+      "frames": 12,
+      "fps": 12,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1536 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 395 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 12 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "hurt": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/hurt.png",
+      "frames": 8,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 384 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "dizzy": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/dizzy.png",
+      "frames": 12,
+      "fps": 12,
+      "loop": true,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1536 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 393 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 12 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "knocked": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/knocked.png",
+      "frames": 8,
+      "fps": 24,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 373 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "scared": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/scared.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 394 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "cheer": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/cheer.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 374 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "victory": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/victory.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "airborne": false,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 394 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    },
+    "defeat": {
+      "file": "assets/characters/hero_rookie/anim/unarmed/defeat.png",
+      "frames": 12,
+      "fps": 12,
+      "loop": false,
+      "airborne": true,
+      "pass": true,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1536 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 390 px tall, reference 394"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 12 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#00ff00 left: 0 px; rim tinted by it: 0 px"
+        }
+      }
+    }
+  }
+}

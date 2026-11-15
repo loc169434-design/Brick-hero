@@ -1,0 +1,90 @@
+{
+  "pack": "Act 3 Monsters Pack B",
+  "branch": "art/monsters-3b",
+  "base_commit": "2dcce96312531e030fdcdcd127c512a38be10f1f",
+  "quota_status": "blocked_429_resource_exhausted",
+  "quota_reset_utc": "2026-11-15T20:06:42Z",
+  "completed": {
+    "black_cat_model": {
+      "source_raw": "C:\\Users\\locn0\\.gemini\\antigravity\\brain\\9a843c49-11c0-44d7-a476-832643c943fa\\black_cat_model_png_1794756589457.jpg",
+      "raw_png": "docs/ideas/sprites/monsters3/black_cat/raw/black_cat_model_key.png",
+      "keyed_png": "docs/ideas/sprites/monsters3/black_cat_model.png",
+      "dimensions": [1376, 768],
+      "mode": "RGBA",
+      "key_color": "ff00ff",
+      "pixels_kept": 370536,
+      "pixels_total": 1056768,
+      "checks": {
+        "corners_alpha_zero": true,
+        "key_left_px": 0,
+        "key_tint_px": 0,
+        "off_body_stray_ge_16_px": 16,
+        "visual_inspection": "PASS - left profile, front view, face closeup; dark purple starry cloak intact, pale green eyes, zero magenta fringe",
+        "pass": true
+      }
+    }
+  },
+  "pending": {
+    "black_cat": {
+      "model_sheet": "completed",
+      "pending_clips": {
+        "idle": {"frames": 8, "fps": 12, "loop": true},
+        "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
+        "hurt": {"frames": 8, "fps": 24, "loop": false},
+        "special": {"frames": 12, "fps": 24, "loop": false, "impact": 7},
+        "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
+        "victory": {"frames": 8, "fps": 12, "loop": false}
+      },
+      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+    },
+    "witch_elder": {
+      "model_sheet": "pending",
+      "pending_clips": {
+        "idle": {"frames": 8, "fps": 12, "loop": true},
+        "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
+        "hurt": {"frames": 8, "fps": 24, "loop": false},
+        "special": {"frames": 12, "fps": 24, "loop": false, "impact": 7},
+        "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
+        "victory": {"frames": 8, "fps": 12, "loop": false}
+      },
+      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+    },
+    "witch_middle": {
+      "model_sheet": "pending",
+      "pending_clips": {
+        "idle": {"frames": 8, "fps": 12, "loop": true},
+        "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
+        "hurt": {"frames": 8, "fps": 24, "loop": false},
+        "special": {"frames": 12, "fps": 24, "loop": false, "impact": 7},
+        "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
+        "victory": {"frames": 8, "fps": 12, "loop": false}
+      },
+      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+    },
+    "witch_youngest": {
+      "model_sheet": "pending",
+      "pending_clips": {
+        "idle": {"frames": 8, "fps": 12, "loop": true},
+        "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
+        "hurt": {"frames": 8, "fps": 24, "loop": false},
+        "special": {"frames": 12, "fps": 24, "loop": false, "impact": 7},
+        "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
+        "victory": {"frames": 8, "fps": 12, "loop": false}
+      },
+      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+    },
+    "witch_three_faced": {
+      "model_sheet": "pending",
+      "pending_clips": {
+        "idle": {"frames": 8, "fps": 12, "loop": true},
+        "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
+        "hurt": {"frames": 8, "fps": 24, "loop": false},
+        "special": {"frames": 12, "fps": 24, "loop": false, "impact": 7},
+        "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
+        "victory": {"frames": 8, "fps": 12, "loop": false},
+        "rage": {"frames": 10, "fps": 12, "loop": false}
+      },
+      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+    }
+  }
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "level": 37,
+    "segment": 4,
+    "x": 440,
+    "y": 1855,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 38,
+    "segment": 4,
+    "x": 535,
+    "y": 1735,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 39,
+    "segment": 4,
+    "x": 565,
+    "y": 1620,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 40,
+    "segment": 4,
+    "x": 765,
+    "y": 1555,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 41,
+    "segment": 4,
+    "x": 275,
+    "y": 1435,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 42,
+    "segment": 4,
+    "x": 625,
+    "y": 1355,
+    "hard": false,
+    "bonus": true,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 43,
+    "segment": 4,
+    "x": 315,
+    "y": 1230,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 44,
+    "segment": 4,
+    "x": 635,
+    "y": 1145,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 45,
+    "segment": 4,
+    "x": 295,
+    "y": 1020,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": true
+  },
+  {
+    "level": 46,
+    "segment": 4,
+    "x": 855,
+    "y": 1005,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 47,
+    "segment": 4,
+    "x": 615,
+    "y": 765,
+    "hard": true,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 48,
+    "segment": 4,
+    "x": 430,
+    "y": 740,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 49,
+    "segment": 4,
+    "x": 260,
+    "y": 665,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 50,
+    "segment": 4,
+    "x": 490,
+    "y": 640,
+    "hard": false,
+    "bonus": true,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 51,
+    "segment": 4,
+    "x": 675,
+    "y": 560,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 52,
+    "segment": 4,
+    "x": 510,
+    "y": 535,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 53,
+    "segment": 4,
+    "x": 310,
+    "y": 465,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 54,
+    "segment": 4,
+    "x": 425,
+    "y": 420,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 55,
+    "segment": 4,
+    "x": 575,
+    "y": 370,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 56,
+    "segment": 4,
+    "x": 465,
+    "y": 315,
+    "hard": false,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 57,
+    "segment": 4,
+    "x": 305,
+    "y": 260,
+    "hard": true,
+    "bonus": false,
+    "boss": false,
+    "petal": false
+  },
+  {
+    "level": 58,
+    "segment": 4,
+    "x": 525,
+    "y": 180,
+    "hard": false,
+    "bonus": false,
+    "boss": true,
+    "petal": false
+  }
+]

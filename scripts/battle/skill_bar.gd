@@ -10,6 +10,8 @@ extends Node2D
 
 ## The skill button was tapped.
 signal pressed
+## The second skill button (unlocked after Act 3) was tapped.
+signal second_pressed
 
 const UI_DIR := "res://assets/ui/"
 const BAR := Rect2(40, 92, 760, 34)
@@ -73,18 +75,45 @@ func refuse() -> void:
 	tween.tween_method(func(t: float) -> void: _nudge = sin(t * TAU * 3.0) * 10.0 * (1.0 - t), 0.0, 1.0, 0.35)
 
 
+func _has_second() -> bool:
+	return state != null and not state.rules.unarmed and BattleState.SKILLS.has(state.skill_for_slot(2))
+
+
+func _bar_rect() -> Rect2:
+	return Rect2(BAR.position, Vector2(600.0, BAR.size.y)) if _has_second() else BAR
+
+
+func _button_center(slot: int) -> Vector2:
+	if not _has_second():
+		return BUTTON_CENTER
+	return Vector2(765.0, BUTTON_CENTER.y) if slot == 1 else Vector2(950.0, BUTTON_CENTER.y)
+
+
+func _button_radius() -> float:
+	return 70.0 if _has_second() else BUTTON_RADIUS
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not state or state.outcome != BattleState.Outcome.ONGOING:
+	if not state or state.outcome != BattleState.Outcome.ONGOING or state.rules.unarmed:
 		return
+	var r := _button_radius() + RING_WIDTH
 	if event is InputEventScreenTouch and event.pressed:
-		if to_local(event.position).distance_to(BUTTON_CENTER) <= BUTTON_RADIUS + RING_WIDTH:
+		var local := to_local(event.position)
+		if local.distance_to(_button_center(1)) <= r:
 			get_viewport().set_input_as_handled()
 			pressed.emit()
+		elif _has_second() and local.distance_to(_button_center(2)) <= r:
+			get_viewport().set_input_as_handled()
+			second_pressed.emit()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_SPACE:
 				get_viewport().set_input_as_handled()
 				pressed.emit()
+			KEY_L, KEY_2:
+				if _has_second():
+					get_viewport().set_input_as_handled()
+					second_pressed.emit()
 			KEY_K:
 				get_viewport().set_input_as_handled()
 				var ids := BattleState.SKILLS.keys()
@@ -98,35 +127,46 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if not state:
 		return
+	if state.rules.unarmed:
+		_rounded(BAR.grow(BAR_RIM), RIM, BAR_RADIUS + BAR_RIM, 6)
+		_rounded(BAR, EMPTY, BAR_RADIUS)
+		var label := "TAY KHÔNG — KHÔNG KỸ NĂNG"
+		_text(label, BAR.position + Vector2((BAR.size.x - _width(label, LABEL_SIZE)) / 2, -12), LABEL_SIZE, TEXT_DIM)
+		return
 	var fraction := clampf(_shown / state.rules.rage_max, 0.0, 1.0)
-	var charged := state.skill_ready()
+	var charged_1 := state.skill_ready(1)
+	var charged_2 := _has_second() and state.skill_ready(2)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
-	_draw_bar(fraction, charged, pulse)
-	_draw_button(fraction, charged, pulse)
+	_draw_bar(fraction, charged_1 or charged_2, pulse)
+	_draw_button_slot(1, fraction, charged_1, pulse)
+	if _has_second():
+		_draw_button_slot(2, fraction, charged_2, pulse)
 
 
 ## A framed bar like the health bars above, filling with fire; full, it glows and throbs.
 func _draw_bar(fraction: float, charged: bool, pulse: float) -> void:
-	_text("NỘ", BAR.position + Vector2(4, -12), LABEL_SIZE, RAGE_HOT)
+	var bar := _bar_rect()
+	_text("NỘ", bar.position + Vector2(4, -12), LABEL_SIZE, RAGE_HOT)
 	var count := "%d/%d" % [roundi(_shown), state.rules.rage_max]
-	_text(count, BAR.position + Vector2(BAR.size.x - _width(count, LABEL_SIZE) - 4, -12), LABEL_SIZE, TEXT)
+	_text(count, bar.position + Vector2(bar.size.x - _width(count, LABEL_SIZE) - 4, -12), LABEL_SIZE, TEXT)
 	if _frame and _fill:
-		draw_texture_rect(_frame, BAR.grow(BAR_RIM), false)
+		draw_texture_rect(_frame, bar.grow(BAR_RIM), false)
 		var source := Rect2(Vector2.ZERO, Vector2(_fill.get_width() * fraction, _fill.get_height()))
-		draw_texture_rect_region(_fill, Rect2(BAR.position, Vector2(BAR.size.x * fraction, BAR.size.y)), source)
+		draw_texture_rect_region(_fill, Rect2(bar.position, Vector2(bar.size.x * fraction, bar.size.y)), source)
 		return
-	_rounded(BAR.grow(BAR_RIM), RIM, BAR_RADIUS + BAR_RIM, 6)
-	_rounded(BAR, EMPTY, BAR_RADIUS)
-	var filled := Rect2(BAR.position, Vector2(BAR.size.x * fraction, BAR.size.y))
+	_rounded(bar.grow(BAR_RIM), RIM, BAR_RADIUS + BAR_RIM, 6)
+	_rounded(bar, EMPTY, BAR_RADIUS)
+	var filled := Rect2(bar.position, Vector2(bar.size.x * fraction, bar.size.y))
 	_rounded(filled, RAGE.lerp(RAGE_HOT, pulse * 0.6) if charged else RAGE, BAR_RADIUS)
-	_rounded(Rect2(filled.position + Vector2(5, 4), Vector2(filled.size.x - 10, BAR.size.y * 0.3)), Color(1, 1, 1, 0.3), 4)
+	_rounded(Rect2(filled.position + Vector2(5, 4), Vector2(filled.size.x - 10, bar.size.y * 0.3)), Color(1, 1, 1, 0.3), 4)
 
 
 ## A round button: dim with a ring of progress around it while the bar fills, then bright,
 ## swelling and ringed with fire. Its name sits underneath.
-func _draw_button(fraction: float, charged: bool, pulse: float) -> void:
-	var center := BUTTON_CENTER + Vector2(_nudge, 0)
-	var radius := BUTTON_RADIUS * (1.0 + (0.05 * pulse if charged else 0.0))
+func _draw_button_slot(slot: int, fraction: float, charged: bool, pulse: float) -> void:
+	var skill_id := state.skill_for_slot(slot)
+	var center := _button_center(slot) + Vector2(_nudge, 0)
+	var radius := _button_radius() * (1.0 + (0.05 * pulse if charged else 0.0))
 	draw_circle(center + Vector2(0, 6), radius + BAR_RIM + RING_WIDTH, Color(0, 0, 0, 0.35))
 	draw_circle(center, radius + BAR_RIM + RING_WIDTH, RIM)
 	if charged:
@@ -134,8 +174,8 @@ func _draw_button(fraction: float, charged: bool, pulse: float) -> void:
 	elif fraction > 0.0:
 		draw_arc(center, radius + RING_WIDTH / 2, -PI / 2, -PI / 2 + TAU * fraction, 64, RAGE, RING_WIDTH, true)
 	draw_circle(center, radius, Color(0.32, 0.12, 0.05) if charged else EMPTY)
-	draw_icon(self, state.rules.skill, center, radius, RAGE_HOT if charged else TEXT_DIM, Color.WHITE if charged else Color(0.45, 0.45, 0.5))
-	var label: String = BattleState.SKILLS.get(state.rules.skill, "")
+	draw_icon(self, skill_id, center, radius, RAGE_HOT if charged else TEXT_DIM, Color.WHITE if charged else Color(0.45, 0.45, 0.5))
+	var label: String = BattleState.SKILLS.get(skill_id, "")
 	_text(label, center + Vector2(-_width(label, LABEL_SIZE) / 2, -radius - RING_WIDTH - 12), LABEL_SIZE, RAGE_HOT if charged else TEXT_DIM)
 
 
@@ -197,6 +237,11 @@ static func draw_icon(canvas: CanvasItem, skill: String, center: Vector2, radius
 				for end in [arm, -arm]:
 					canvas.draw_line(center + end * 0.6, center + end * 0.6 + end.rotated(0.8) * 0.3, color, maxf(size * 0.12, 1.5))
 					canvas.draw_line(center + end * 0.6, center + end * 0.6 + end.rotated(-0.8) * 0.3, color, maxf(size * 0.12, 1.5))
+		"root_bind":
+			# Intertwined roots curling tight.
+			for k in [-1.0, 1.0]:
+				canvas.draw_arc(center + Vector2(k * size * 0.25, 0), size * 0.65, -1.2, 2.0, 18, color, maxf(size * 0.22, 2.5))
+			canvas.draw_line(center + Vector2(-size * 0.85, size * 0.4), center + Vector2(size * 0.85, -size * 0.4), color, maxf(size * 0.2, 2.0))
 
 
 func _rounded(rect: Rect2, color: Color, radius: int, shadow := 0) -> void:

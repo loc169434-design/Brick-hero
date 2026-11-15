@@ -8,8 +8,10 @@ const DIR := "res://assets/board/obstacles/"
 const ITEM_DIR := "res://assets/ui/campaign/"
 ## Rock layers, outermost first: two layers show whole, the last one cracked.
 const ROCK_LAYERS := {2: "rock.png", 1: "rock_cracked.png"}
+## Rescue item aliases before Act 3 obstacle art merges.
+const ITEM_FALLBACKS := {"prison_key": "brass_key", "kid_cage": "rescue_cage"}
 ## Break-up clips not named <kind>_break.
-const BREAK_CLIPS := {"potion_bottle": "potion_break", "mark": "gold_mark_break"}
+const BREAK_CLIPS := {"potion_bottle": "potion_break", "mark": "gold_mark_break", "locked_color": "color_lock_break"}
 
 var _textures := {}
 var _break_frames := {}
@@ -25,18 +27,35 @@ func _init() -> void:
 
 ## The picture for `cell` as it stands now, or null.
 func texture(cell: Cell) -> Texture2D:
+	if cell.is_hole():
+		return null
 	if cell.is_item():
-		return _load(ITEM_DIR + cell.blocker + ".png")
+		var direct := _load(DIR + cell.blocker + ".png")
+		if direct:
+			return direct
+		var campaign_item := _load(ITEM_DIR + cell.blocker + ".png")
+		if campaign_item:
+			return campaign_item
+		var alias: String = ITEM_FALLBACKS.get(cell.blocker, "")
+		return _load(ITEM_DIR + alias + ".png") if alias else null
 	match cell.blocker:
 		"crate":
 			var layers: Array = _info.get("layers", {}).get("crate", ["crate_1.png", "crate_2.png", "crate_3.png"])
 			return _load(DIR + String(layers[clampi(cell.layers, 1, layers.size()) - 1]))
 		"rock":
 			return _load(DIR + String(ROCK_LAYERS.get(clampi(cell.layers, 1, 2))))
+		"root":
+			var layers: Array = _info.get("layers", {}).get("root", ["root_1.png", "root_2.png"])
+			var art := _load(DIR + String(layers[clampi(cell.layers, 1, layers.size()) - 1]))
+			return art if art else _load(DIR + String(ROCK_LAYERS.get(clampi(cell.layers, 1, 2))))
+		"candy":
+			var layers: Array = _info.get("layers", {}).get("candy", ["candy_1.png", "candy_2.png", "candy_3.png"])
+			return _load(DIR + String(layers[clampi(cell.layers, 1, layers.size()) - 1]))
 	return _load(DIR + cell.blocker + ".png")
 
 
-## An overlay drawn on top of a tile: "ice" (by layers left), "web" or "mark".
+## An overlay drawn on top of a tile: "ice" (by layers left), "web", "mark", "thorn", "fire",
+## "locked_color"/"color_lock", or "footprint".
 func overlay(kind: String, layers := 1) -> Texture2D:
 	match kind:
 		"ice":
@@ -45,6 +64,15 @@ func overlay(kind: String, layers := 1) -> Texture2D:
 			return _load(DIR + "web.png")
 		"mark":
 			return _load(DIR + "gold_mark.png")
+		"thorn":
+			return _load(DIR + "thorn.png")
+		"fire":
+			return _load(DIR + "fire.png")
+		"locked_color", "color_lock":
+			return _load(DIR + "color_lock.png")
+		"footprint":
+			var tex := _load(DIR + "footprint.png")
+			return tex if tex else _load(ITEM_DIR + "footprint.png")
 	return null
 
 

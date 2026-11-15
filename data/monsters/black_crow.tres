@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/monster_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "black_crow"
+display_name = "Quạ Đen"
+max_hp = 155
+shield = 8
+shield_layers = 2
+attack = 14
+countdown = 3
+special = "steal_special"
+special_power = 1
+flying = true
+tile_theme = "gingerbread_house"
+background = "gingerbread_house"

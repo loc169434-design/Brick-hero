@@ -31,6 +31,8 @@ var broken: Array[Dictionary] = []
 var rescued: Array[Dictionary] = []
 ## Iced tiles that lost a layer and stayed: { "at": Vector2i, "ice": int left }.
 var thawed: Array[Dictionary] = []
+## Number of thorn overlays linked directly through in this step (hurts hero HP).
+var thorn_hits := 0
 ## { "from": Vector2i, "to": Vector2i }, plus "cell" for a new square dropped in from above
 ## (its "from" is above the board).
 var falls: Array[Dictionary] = []

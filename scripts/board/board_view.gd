@@ -250,8 +250,8 @@ func _ready() -> void:
 
 ## The board's own turn after a move (LinkGame.end_turn): bombs and potions that run out go
 ## off with a flash, mud creeps. Returns the events for the fight to act on.
-func end_turn(mud_hit: bool) -> Dictionary:
-	var events := game.end_turn(mud_hit)
+func end_turn(mud_hit: bool, turn_info := {}) -> Dictionary:
+	var events := game.end_turn(mud_hit, turn_info)
 	for p: Vector2i in events["bombs"] + events["potions"]:
 		var center := (Vector2(p) + Vector2(0.5, 0.5)) * CELL
 		_lights.flare(center, Color(1, 0.55, 0.2) if events["bombs"].has(p) else Color(0.5, 1, 0.4), 3.0)
@@ -259,12 +259,20 @@ func end_turn(mud_hit: bool) -> Dictionary:
 		_play_break(p, "time_bomb" if events["bombs"].has(p) else "potion_bottle", true)
 	if events["mud"] != null:
 		_knocked[events["mud"]] = _time + KNOCK_TIME * 2.0
+	for p: Vector2i in events.get("fires", []):
+		_knocked[p] = _time + KNOCK_TIME * 1.5
+		_lights.flare((Vector2(p) + Vector2(0.5, 0.5)) * CELL, Color(1.0, 0.45, 0.15), 1.4)
+	if events.get("thorn") != null:
+		var q: Vector2i = events["thorn"]
+		_knocked[q] = _time + KNOCK_TIME * 1.5
+		_lights.flare((Vector2(q) + Vector2(0.5, 0.5)) * CELL, Color(0.55, 0.3, 0.65), 1.2)
 	_shown = _snapshot()
 	_redraw()
 	return events
 
 
-## Lays an overlay (ice, web, mark) on `count` tiles once the board is still.
+## Lays an overlay ("ice", "web", "mark", "thorn", "fire", "locked_color", "footprint") on
+## `count` tiles once the board is still.
 func cover(kind: String, count: int, layers := 1) -> void:
 	var generation := _generation
 	while _busy or not path.is_empty():
@@ -273,7 +281,36 @@ func cover(kind: String, count: int, layers := 1) -> void:
 			return
 	for p in game.cover(kind, count, layers):
 		_knocked[p] = _time + KNOCK_TIME
-		_lights.flare((Vector2(p) + Vector2(0.5, 0.5)) * CELL, Color(0.8, 0.95, 1.0) if kind == "ice" else Color(1, 1, 1), 1.2)
+		var tint := Color(0.8, 0.95, 1.0) if kind == "ice" else (Color(1.0, 0.45, 0.15) if kind == "fire" else Color(1, 1, 1))
+		_lights.flare((Vector2(p) + Vector2(0.5, 0.5)) * CELL, tint, 1.2)
+	_shown = _snapshot()
+	_redraw()
+
+
+## Locks an entire tile color for `turns` moves once the board is still.
+func lock_color(color := -1, turns := 1) -> void:
+	var generation := _generation
+	while _busy or not path.is_empty():
+		await get_tree().process_frame
+		if generation != _generation or _finished:
+			return
+	for p in game.lock_color(color, turns):
+		_knocked[p] = _time + KNOCK_TIME
+		_lights.flare((Vector2(p) + Vector2(0.5, 0.5)) * CELL, Color(0.7, 0.5, 1.0), 1.0)
+	_shown = _snapshot()
+	_redraw()
+
+
+## Steals up to `count` player specials once the board is still.
+func steal_special(count := 1) -> void:
+	var generation := _generation
+	while _busy or not path.is_empty():
+		await get_tree().process_frame
+		if generation != _generation or _finished:
+			return
+	for p in game.steal_special(count):
+		_knocked[p] = _time + KNOCK_TIME * 2.0
+		_lights.flare((Vector2(p) + Vector2(0.5, 0.5)) * CELL, Color(0.35, 0.25, 0.5), 2.0)
 	_shown = _snapshot()
 	_redraw()
 
@@ -396,10 +433,10 @@ func throw_lifted(target: Vector2) -> void:
 
 
 ## Sets the board up for a level after a restart, without starting over: a fixed deal when
-## `seed` is 0 or more, then `setup` gets the LinkGame to put obstacles on.
-func prepare(seed := -1, setup := Callable()) -> void:
-	if seed >= 0:
-		game = LinkGame.new(BoardRules.new(), seed)
+## `seed` is 0 or more, `shape` when given, then `setup` gets the LinkGame to put obstacles on.
+func prepare(seed := -1, setup := Callable(), shape := "") -> void:
+	if seed >= 0 or shape != game.board.shape:
+		game = LinkGame.new(BoardRules.new(), seed, shape)
 	if setup.is_valid():
 		setup.call(game)
 	_shown = _snapshot()
@@ -596,8 +633,20 @@ func _replay(result: MoveResult, before: Dictionary, free := false) -> void:
 				_shown[t["at"]].ice = t["ice"]
 				_knocked[t["at"]] = _time + KNOCK_TIME
 		for b in step.broken:
-			if b["kind"] in ["ice", "web"] and _shown.has(b["at"]):
-				_shown[b["at"]].web = _shown[b["at"]].web and b["kind"] != "web"
+			if b["kind"] in ["ice", "web", "locked_color", "thorn", "fire", "footprint"] and _shown.has(b["at"]):
+				var sc: Cell = _shown[b["at"]]
+				match b["kind"]:
+					"web":
+						sc.web = false
+					"locked_color":
+						sc.locked_color = Cell.NO_COLOR
+						sc.lock_turns = 0
+					"thorn":
+						sc.thorn = false
+					"fire":
+						sc.fire = 0
+					"footprint":
+						sc.footprint = false
 				_play_break(b["at"], b["kind"], true)
 		for i in step.cleared.size():
 			var cleared_cell: Cell = step.cleared_cells[i]
@@ -945,8 +994,8 @@ func _snapshot() -> Dictionary:
 	for y in game.board.rows:
 		for x in game.board.columns:
 			var cell := game.board.get_cell(Vector2i(x, y))
-			if cell and (cell.is_blocker() or cell.ice > 0 or cell.web or cell.marked):
-				# A copy, so a crate keeps its layers (and ice its thickness) on screen until the
+			if cell and (cell.is_blocker() or cell.ice > 0 or cell.web or cell.marked or cell.thorn or cell.fire > 0 or cell.locked_color != Cell.NO_COLOR or cell.footprint):
+				# A copy, so a crate keeps its layers (and overlays their state) on screen until the
 				# replay knocks one off.
 				var copy := Cell.obstacle(cell.blocker, cell.layers) if cell.is_blocker() else Cell.new(cell.color, cell.special)
 				copy.timer = cell.timer
@@ -954,6 +1003,11 @@ func _snapshot() -> Dictionary:
 				copy.web = cell.web
 				copy.marked = cell.marked
 				copy.critical = cell.critical
+				copy.thorn = cell.thorn
+				copy.fire = cell.fire
+				copy.locked_color = cell.locked_color
+				copy.lock_turns = cell.lock_turns
+				copy.footprint = cell.footprint
 				cells[Vector2i(x, y)] = copy
 			elif cell:
 				cells[Vector2i(x, y)] = cell
@@ -998,7 +1052,7 @@ func _draw() -> void:
 	## Square -> [rect, alpha] for every square drawn here rather than by a sprite.
 	var placed := {}
 	for p: Vector2i in _shown:
-		if _sprites.has(p):
+		if _sprites.has(p) or _shown[p].is_hole():
 			continue
 		var lift := 0.0
 		if _falling.has(p):
@@ -1124,12 +1178,14 @@ func _draw_surface() -> void:
 	if _surface.has("slot"):
 		for y in game.board.rows:
 			for x in game.board.columns:
+				if game.board.is_hole(Vector2i(x, y)):
+					continue
 				draw_texture_rect(_surface["slot"], Rect2(Vector2(x, y) * CELL, Vector2(CELL, CELL)), false)
 	else:
-		for x in range(1, game.board.columns):
-			draw_line(Vector2(x * CELL, 0), Vector2(x * CELL, size.y), GRID_LINE, 2)
-		for y in range(1, game.board.rows):
-			draw_line(Vector2(0, y * CELL), Vector2(size.x, y * CELL), GRID_LINE, 2)
+		for y in game.board.rows:
+			for x in game.board.columns:
+				if not game.board.is_hole(Vector2i(x, y)):
+					draw_rect(Rect2(Vector2(x, y) * CELL, Vector2(CELL, CELL)), GRID_LINE, false, 2.0)
 
 
 ## A glossy streak crossing the tile, part of a diagonal wave over the whole board. The
@@ -1338,6 +1394,8 @@ func _draw_cell(rect: Rect2, cell: Cell, alpha := 1.0, phase := 0.0, pose := "")
 		_draw_special(rect, cell, alpha, _time + phase)
 		return
 	if cell.is_blocker():
+		if cell.is_hole():
+			return
 		var idle := _obstacles.idle_frame(cell.blocker, _time + phase)
 		if idle:
 			# The looping creatures (poison toads) sit small in the middle of their 512 px frame:
@@ -1349,7 +1407,8 @@ func _draw_cell(rect: Rect2, cell: Cell, alpha := 1.0, phase := 0.0, pose := "")
 			if picture:
 				draw_texture_rect(picture, rect.grow(-4 if cell.is_item() else 2), false, Color(1, 1, 1, alpha))
 			else:
-				draw_rect(rect.grow(-6), Color(0.45, 0.3, 0.16, alpha))
+				var fallback_tint := Color(0.95, 0.55, 0.72, alpha) if cell.blocker == "candy" else (Color(0.32, 0.24, 0.14, alpha) if cell.blocker == "root" else Color(0.45, 0.3, 0.16, alpha))
+				draw_rect(rect.grow(-6), fallback_tint)
 		if cell.timer > 0:
 			# Moves left before it goes off, on a red badge.
 			var badge := rect.position + Vector2(rect.size.x - 30, 30)
@@ -1372,12 +1431,19 @@ func _draw_cell(rect: Rect2, cell: Cell, alpha := 1.0, phase := 0.0, pose := "")
 	_draw_overlays(rect, cell, alpha)
 
 
-## Ice over a tile (by its layers), a web across it, or a thief's mark in its corner.
+## Overlays on a tile: thief's mark, footprint, ice, web, thorn, fire, color lock.
 func _draw_overlays(rect: Rect2, cell: Cell, alpha: float) -> void:
 	if cell.marked:
 		var mark := _obstacles.overlay("mark")
 		if mark:
 			draw_texture_rect(mark, Rect2(rect.position + rect.size * 0.48, rect.size * 0.56), false, Color(1, 1, 1, alpha))
+	if cell.footprint:
+		var print_tex := _obstacles.overlay("footprint")
+		if print_tex:
+			draw_texture_rect(print_tex, Rect2(rect.position + rect.size * 0.44, rect.size * 0.52), false, Color(1, 1, 1, alpha))
+		else:
+			var fc := rect.position + rect.size * 0.72
+			draw_circle(fc, 10, Color(0.95, 0.85, 0.55, alpha * 0.9))
 	if cell.ice > 0:
 		var ice := _obstacles.overlay("ice", cell.ice)
 		if ice:
@@ -1386,6 +1452,26 @@ func _draw_overlays(rect: Rect2, cell: Cell, alpha: float) -> void:
 		var web := _obstacles.overlay("web")
 		if web:
 			draw_texture_rect(web, rect.grow(8), false, Color(1, 1, 1, alpha))
+	if cell.thorn:
+		var thorn := _obstacles.overlay("thorn")
+		if thorn:
+			draw_texture_rect(thorn, rect.grow(6), false, Color(1, 1, 1, alpha))
+		else:
+			draw_rect(rect.grow(-4), Color(0.45, 0.15, 0.42, alpha * 0.9), false, 6.0)
+	if cell.fire > 0:
+		var fire_tex := _obstacles.overlay("fire")
+		var pulse := 0.8 + 0.2 * sin(_time * 12.0)
+		if fire_tex:
+			draw_texture_rect(fire_tex, rect.grow(6), false, Color(1, 1, 1, alpha * pulse))
+		else:
+			draw_rect(rect.grow(-3), Color(1.0, 0.42, 0.1, alpha * 0.85 * pulse), false, 6.0)
+	if cell.locked_color != Cell.NO_COLOR:
+		var lock_tex := _obstacles.overlay("color_lock")
+		if lock_tex:
+			draw_texture_rect(lock_tex, rect.grow(2), false, Color(1, 1, 1, alpha * 0.95))
+		else:
+			draw_rect(rect.grow(-5), Color(0.15, 0.12, 0.2, alpha * 0.55))
+			draw_circle(rect.get_center(), 14.0, Color(0.9, 0.85, 0.95, alpha * 0.9))
 
 
 ## Specials are drawn bare, with nothing behind them, and never sit still: the bomb shivers

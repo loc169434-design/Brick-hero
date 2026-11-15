@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/monster_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "black_cat"
+display_name = "Mèo Đen"
+max_hp = 185
+shield = 8
+shield_layers = 2
+attack = 15
+countdown = 3
+special = "lock_color"
+special_power = 1
+rage_below = 0.25
+tile_theme = "gingerbread_house"
+background = "gingerbread_house"

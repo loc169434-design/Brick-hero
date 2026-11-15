@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 46
+monsters = PackedStringArray("gingerbread_guard")
+background = "dark_forest"
+tile_theme = "dark_forest"
+turns = 10
+kill = false
+obstacle = "candy"
+crates = 6
+crate_layers = 1
+crate_rows = Vector2i(2, 4)
+break_crates = true
+board_seed = 4601
+board_shape = "u"
+unarmed_mode = true

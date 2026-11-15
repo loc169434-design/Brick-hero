@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 40
+monsters = PackedStringArray("black_wolf")
+background = "dark_forest"
+tile_theme = "dark_forest"
+turns = 14
+kill = false
+cover = "thorn"
+cover_count = 6
+cover_layers = 1
+break_cover = true
+board_seed = 4001

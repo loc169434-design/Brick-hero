@@ -35,15 +35,28 @@ static func resolve_blast(board: BoardModel, rules: BoardRules, squares: Array[V
 	return settle(board, rules, step, refill)
 
 
-## Layers knocked off, ice melted and webs torn by `step`, onto the board.
+## Layers knocked off, ice melted and overlays broken by `step`, onto the board.
 static func _apply_marks(board: BoardModel, step: ClearStep) -> void:
 	for h in step.hit:
 		board.get_cell(h["at"]).layers = h["layers"]
 	for t in step.thawed:
 		board.get_cell(t["at"]).ice = t["ice"]
 	for b in step.broken:
-		if b["kind"] == "web":
-			board.get_cell(b["at"]).web = false
+		var cell := board.get_cell(b["at"])
+		if cell == null:
+			continue
+		match b["kind"]:
+			"web":
+				cell.web = false
+			"locked_color":
+				cell.locked_color = Cell.NO_COLOR
+				cell.lock_turns = 0
+			"thorn":
+				cell.thorn = false
+			"fire":
+				cell.fire = 0
+			"footprint":
+				cell.footprint = false
 
 
 ## Plays `step` and every round it sets off.
@@ -68,11 +81,19 @@ static func settle(board: BoardModel, rules: BoardRules, first: ClearStep, refil
 	return steps
 
 
-## Items resting on the bottom row are rescued: taken off the board as a round of their own.
+## Items resting on the lowest playable square of their column are rescued: taken off the board
+## as a round of their own.
 static func rescue_step(board: BoardModel) -> ClearStep:
 	var step := ClearStep.new()
 	for x in board.columns:
-		var p := Vector2i(x, board.rows - 1)
+		var bottom_y := -1
+		for y in range(board.rows - 1, -1, -1):
+			if not board.is_hole(Vector2i(x, y)):
+				bottom_y = y
+				break
+		if bottom_y < 0:
+			continue
+		var p := Vector2i(x, bottom_y)
 		var cell := board.get_cell(p)
 		if cell and cell.is_item():
 			step.cleared.append(p)
@@ -96,6 +117,9 @@ static func link_step(board: BoardModel, rules: BoardRules, path: Array[Vector2i
 	var marked := {}
 	for p in path:
 		marked[p] = true
+		var linked := board.get_cell(p)
+		if linked and linked.thorn:
+			step.thorn_hits += 1
 	_trigger_specials(board, step, marked)
 	_hit_blockers(board, step, marked)
 	_collect(board, step, marked)
@@ -156,16 +180,19 @@ static func find_lines(board: BoardModel, rules: BoardRules) -> ClearStep:
 	return step
 
 
-## Every square falls on its own to the lowest free spot. With `refill`, new squares then drop
-## in from above; their falls start above the board (negative y) and carry the new "cell".
+## Every square falls on its own to the lowest free non-hole spot. With `refill`, new squares then
+## drop in from above into remaining non-hole slots; their falls start above the board and carry
+## the new "cell".
 static func apply_gravity(board: BoardModel, refill := Callable()) -> Array[Dictionary]:
 	var falls: Array[Dictionary] = []
 	for x in board.columns:
 		var write := board.rows - 1
+		while write >= 0 and board.is_hole(Vector2i(x, write)):
+			write -= 1
 		for y in range(board.rows - 1, -1, -1):
 			var from := Vector2i(x, y)
 			var cell := board.get_cell(from)
-			if cell == null:
+			if cell == null or cell.is_hole():
 				continue
 			if y != write:
 				var to := Vector2i(x, write)
@@ -173,9 +200,16 @@ static func apply_gravity(board: BoardModel, refill := Callable()) -> Array[Dict
 				board.set_cell(from, null)
 				falls.append({"from": from, "to": to})
 			write -= 1
+			while write >= 0 and board.is_hole(Vector2i(x, write)):
+				write -= 1
 		if refill.is_valid():
-			var missing := write + 1
+			var slots: Array[int] = []
 			for y in range(write, -1, -1):
+				var p := Vector2i(x, y)
+				if not board.is_hole(p) and board.get_cell(p) == null:
+					slots.append(y)
+			var missing := slots.size()
+			for y in slots:
 				var fresh: Cell = refill.call()
 				board.set_cell(Vector2i(x, y), fresh)
 				falls.append({"from": Vector2i(x, y - missing), "to": Vector2i(x, y), "cell": fresh})
@@ -204,14 +238,22 @@ static func _runs(board: BoardModel, min_length: int) -> Array[Dictionary]:
 	return runs
 
 
-## Crates and rocks take one layer off per round when a square beside them clears, or when a
-## blast covers them; at none left they break and clear with the round. Blasts pass over items.
+## Obstacles take one layer off per round when a square beside them clears, or when a blast
+## covers them; at none left they break and clear with the round. Blasts pass over items and holes.
+## Act 3 overlays: locked_color breaks on blast or adjacent clear; thorn breaks on adjacent clear,
+## blast or link; fire and footprint clear when linked or blasted directly.
 static func _hit_blockers(board: BoardModel, step: ClearStep, marked: Dictionary) -> void:
 	var hits := {}
 	var webs := {}
+	var locks := {}
+	var thorns := {}
+	var fires := {}
+	var footprints := {}
 	for p: Vector2i in marked.keys():
 		var cell := board.get_cell(p)
-		if cell and cell.is_blocker():
+		if cell and cell.is_hole():
+			marked.erase(p)
+		elif cell and cell.is_blocker():
 			marked.erase(p)
 			if not cell.is_item():
 				hits[p] = true
@@ -219,22 +261,47 @@ static func _hit_blockers(board: BoardModel, step: ClearStep, marked: Dictionary
 			# A blast tears the web away; the tile under it stays.
 			marked.erase(p)
 			webs[p] = true
+		elif cell and cell.locked_color != Cell.NO_COLOR:
+			# A blast breaks the color lock; the tile under it stays.
+			marked.erase(p)
+			locks[p] = true
 		elif cell and cell.ice > 0:
 			# Ice takes the blow: one layer melts and the tile stays.
 			marked.erase(p)
 			step.thawed.append({"at": p, "ice": cell.ice - 1})
 			if cell.ice == 1:
 				step.broken.append({"at": p, "kind": "ice"})
+		elif cell:
+			if cell.thorn:
+				thorns[p] = true
+			if cell.fire > 0:
+				fires[p] = true
+			if cell.footprint:
+				footprints[p] = true
 	for p: Vector2i in marked:
 		for d in NEIGHBORS:
 			var q: Vector2i = p + d
 			var other := board.get_cell(q)
-			if other and other.is_blocker() and not other.is_item():
+			if other == null or other.is_hole():
+				continue
+			if other.is_blocker() and not other.is_item():
 				hits[q] = true
-			elif other and other.web and not marked.has(q):
+			elif other.web and not marked.has(q):
 				webs[q] = true
+			elif other.locked_color != Cell.NO_COLOR and other.lock_turns <= 0 and not marked.has(q):
+				locks[q] = true
+			elif other.thorn and not marked.has(q):
+				thorns[q] = true
 	for q: Vector2i in webs:
 		step.broken.append({"at": q, "kind": "web"})
+	for q: Vector2i in locks:
+		step.broken.append({"at": q, "kind": "locked_color"})
+	for q: Vector2i in thorns:
+		step.broken.append({"at": q, "kind": "thorn"})
+	for q: Vector2i in fires:
+		step.broken.append({"at": q, "kind": "fire"})
+	for q: Vector2i in footprints:
+		step.broken.append({"at": q, "kind": "footprint"})
 	for q: Vector2i in hits:
 		var cell := board.get_cell(q)
 		if cell.layers > 1:
@@ -347,9 +414,9 @@ static func _rockets(board: BoardModel, step: ClearStep, from: Vector2i, count: 
 		for x in board.columns:
 			var q := Vector2i(x, y)
 			var cell := board.get_cell(q)
-			if q == from or cell == null or cell.is_item() or cell.is_special():
+			if q == from or cell == null or cell.is_hole() or cell.is_item() or cell.is_special():
 				continue
-			if cell.is_blocker() or cell.ice > 0 or cell.web or cell.marked:
+			if cell.is_blocker() or cell.ice > 0 or cell.web or cell.marked or cell.thorn or cell.fire > 0 or cell.locked_color != Cell.NO_COLOR or cell.footprint:
 				blocked.append(q)
 			else:
 				plain.append(q)
@@ -437,6 +504,7 @@ static func _everything(board: BoardModel) -> Array[Vector2i]:
 	var area: Array[Vector2i] = []
 	for y in board.rows:
 		for x in board.columns:
-			if board.get_cell(Vector2i(x, y)) != null:
+			var cell := board.get_cell(Vector2i(x, y))
+			if cell != null and not cell.is_hole():
 				area.append(Vector2i(x, y))
 	return area

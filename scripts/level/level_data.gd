@@ -43,6 +43,12 @@ extends Resource
 @export var gold_multiplier := 1.0
 ## A fixed board for a puzzle level; -1 for a random one.
 @export var board_seed := -1
+## Irregular board silhouette: "", "pyramid", "u", or "twin_islands".
+@export var board_shape := ""
+## Act 3 unarmed prison arc: strips gear, skill and rage; red squares deal 1 damage.
+@export var unarmed_mode := false
+## Act 3 recovery fight: winning restores the hero's stashed gear.
+@export var recovers_gear := false
 ## Marks on the map.
 @export var hard := false
 @export var boss := false

@@ -42,8 +42,13 @@ extends Resource
 @export var layer_break_chain := 3
 
 @export_group("Rage and hero skill")
-## The hero's skill this fight: one of BattleState.SKILLS.
+## The hero's skills this fight: one of BattleState.SKILLS (and optional 2nd slot after level 58).
 @export var skill := "armor_breaker"
+@export var skill_2 := ""
+## Act 3 unarmed prison mode: no gear bonuses, no rage, no skills; each red square deals 1 damage.
+@export var unarmed := false
+## HP lost per thorn tile directly linked through in a move.
+@export var thorn_damage := 2
 ## Rage it takes to use the skill; the bar stops filling there.
 @export var rage_max := 100
 ## Rage per plain square cleared (specials don't count), whatever the chain round.
@@ -87,5 +92,25 @@ extends Resource
 ## this many moves.
 @export var frost_nova_squares := 4.0
 @export var frost_nova_moves := 2
+## Rễ Trói (Act 3, level 37): holds the monster's attack back `root_bind_moves` turns and drops
+## flying monsters to the ground for `root_bind_ground_turns` turns.
+@export var root_bind_squares := 4.0
+@export var root_bind_moves := 1
+@export var root_bind_ground_turns := 2
 ## What the hero wears, for drawing him (Gear.outfit); set with the gear by Gear.apply.
 @export var outfit := {}
+
+
+## Copy of `base` stripped for the Act 3 unarmed prison arc (levels 43-47).
+static func make_unarmed(base: BattleRules) -> BattleRules:
+	var copy: BattleRules = base.duplicate()
+	copy.unarmed = true
+	copy.red_damage = 1.0
+	copy.armor = 0
+	copy.crit_guard = 0.0
+	copy.skill = ""
+	copy.skill_2 = ""
+	copy.rage_per_square = 0.0
+	copy.rage_per_fusion = 0.0
+	copy.outfit = {"outfit": "unarmed"}
+	return copy

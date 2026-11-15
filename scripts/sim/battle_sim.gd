@@ -22,12 +22,17 @@ const SEARCH_BUDGET := 6000
 ## Longer links than this aren't searched for.
 const MAX_LINK := 12
 
+const BOMB_DAMAGE := 10
+const TOAD_SPIT := 1
+const BOMB_TIMER := 3
+
 var board_rules: BoardRules
 var battle_rules: BattleRules
 var strategy: Strategy
 
 var _rng := RandomNumberGenerator.new()
 var _budget := 0
+var _active_level: LevelData
 
 
 func _init(p_board_rules: BoardRules, p_battle_rules: BattleRules, p_strategy: Strategy) -> void:
@@ -44,41 +49,182 @@ func _init(p_board_rules: BoardRules, p_battle_rules: BattleRules, p_strategy: S
 ## Every bot uses the hero skill as soon as it's ready (see wants_skill); `first_skill` is the
 ## number of moves played before the first one, -1 if it never came.
 func play_fight(monster: MonsterData, seed_value: int) -> Dictionary:
-	_rng.seed = seed_value
 	var game := LinkGame.new(board_rules, seed_value)
-	var state := BattleState.new(battle_rules, monster)
+	var list: Array[MonsterData] = [monster]
+	return _run_session(game, list, battle_rules, null, seed_value)
+
+
+## Plays a full `LevelData` (board shape, obstacles, covers, unarmed mode, waves & splits).
+func play_level(level: LevelData, seed_value: int) -> Dictionary:
+	var board_seed := level.board_seed if level.board_seed > 0 else seed_value
+	var game := LinkGame.new(board_rules, board_seed, level.board_shape)
+	if level.crates > 0:
+		for p in game.place(level.obstacle, level.crates, level.crate_layers, level.crate_rows.x, level.crate_rows.y):
+			if level.obstacle == "time_bomb":
+				game.board.get_cell(p).timer = BOMB_TIMER + 2
+	if level.cover_count > 0:
+		game.cover(level.cover, level.cover_count, level.cover_layers)
+	if level.rescue > 0:
+		game.place(level.rescue_item, level.rescue, 0, 0, 1)
+	var list: Array[MonsterData] = []
+	for id: String in level.monsters:
+		var m := Campaign.monster_data(id)
+		if m:
+			list.append(m)
+	var active_rules := BattleRules.make_unarmed(battle_rules) if level.unarmed_mode else battle_rules
+	return _run_session(game, list, active_rules, level, seed_value)
+
+
+func _run_session(game: LinkGame, encounters: Array[MonsterData], active_rules: BattleRules, level: LevelData, seed_value: int) -> Dictionary:
+	_rng.seed = seed_value
+	_active_level = level
+	var queue: Array[MonsterData] = encounters.duplicate()
+	var idx := 0
+	var state := BattleState.new(active_rules, queue[0])
+	state.rng.seed = seed_value
+	if level and level.hero_hp > 0:
+		state.hero_hp = level.hero_hp
+	var progress := LevelProgress.new(level) if level else null
 	var stats := {
 		"outcome": BattleState.Outcome.ONGOING, "moves": 0, "hero_hp": 0, "gold": 0,
 		"rounds": 0, "auto_moves": 0, "max_chain": 0, "damage": 0, "auto_damage": 0.0,
 		"first_hit": 0, "specials_made": 0, "specials_fired": 0, "reshuffles": 0,
 		"link_squares": 0, "auto_squares": 0, "skills": 0, "first_skill": -1,
 	}
-	while state.outcome == BattleState.Outcome.ONGOING and state.moves < MAX_MOVES:
-		if wants_skill(state):
+	var total_moves := 0
+	while state.outcome == BattleState.Outcome.ONGOING and total_moves < MAX_MOVES:
+		var used_slot := 1 if wants_skill(state, 1) else (2 if wants_skill(state, 2) else 0)
+		if used_slot > 0:
 			if stats["skills"] == 0:
-				stats["first_skill"] = state.moves
+				stats["first_skill"] = total_moves
 			stats["skills"] += 1
-			stats["damage"] += state.use_skill().damage
+			var skill_report := state.use_skill(used_slot)
+			stats["damage"] += skill_report.damage
+			if state.outcome == BattleState.Outcome.WON:
+				var adv := _advance_encounter(state, queue, idx, progress, level)
+				if adv >= 0:
+					idx = adv
+					continue
+			if progress:
+				_judge_progress(state, progress, level)
 			continue
 		var path := choose(game, state)
 		if path.is_empty():
 			break
 		var result := game.play(path)
 		var report := state.apply_move(result)
+		_apply_board_aftermath(game, state, result, report)
+		total_moves += 1
 		_count(stats, result, report)
+		if progress:
+			progress.record(result)
+			if state.outcome == BattleState.Outcome.WON and not level.kill:
+				state.monster_hp = maxi(state.monster_hp, 1)
+				state.outcome = BattleState.Outcome.ONGOING
+		if state.outcome == BattleState.Outcome.WON:
+			var adv := _advance_encounter(state, queue, idx, progress, level)
+			if adv >= 0:
+				idx = adv
+				continue
+		if progress:
+			_judge_progress(state, progress, level)
 	stats["outcome"] = state.outcome
-	stats["moves"] = state.moves
+	stats["moves"] = total_moves
 	stats["hero_hp"] = state.hero_hp
 	stats["gold"] = state.gold
+	_active_level = null
 	return stats
+
+
+func _advance_encounter(state: BattleState, queue: Array[MonsterData], idx: int, progress: LevelProgress, level: LevelData) -> int:
+	var splits := state.split_monsters()
+	var next_m: MonsterData = null
+	var next_idx := idx
+	if state.monster.next_phase:
+		next_m = load("res://data/monsters/%s.tres" % state.monster.next_phase)
+	elif not splits.is_empty():
+		for i in splits.size():
+			queue.insert(idx + 1 + i, splits[i])
+		next_idx = idx + 1
+		next_m = queue[next_idx]
+	elif idx < queue.size() - 1:
+		next_idx = idx + 1
+		next_m = queue[next_idx]
+	if next_m == null:
+		return -1
+	if progress and not level.kill and progress.out_of_turns():
+		return -1
+	var hp := state.hero_hp
+	var gold := state.gold
+	var rage := state.rage
+	var tempo := state.tempo
+	var rules := state.rules
+	state.monster = next_m
+	state.monster_hp = next_m.max_hp
+	state.shield = next_m.shield_layers * rules.shield_layer_size
+	state.raging = false
+	state.delayed = false
+	state.grounded_turns = 0
+	state.attacks_made = 0
+	state.tempo = tempo
+	state.countdown = state.attack_every()
+	state.hero_hp = hp
+	state.gold = gold
+	state.rage = rage
+	state.rules = rules
+	state.outcome = BattleState.Outcome.ONGOING
+	return next_idx
+
+
+func _judge_progress(state: BattleState, progress: LevelProgress, level: LevelData) -> void:
+	var down := state.outcome == BattleState.Outcome.WON
+	if state.outcome != BattleState.Outcome.LOST and progress.goals_met(down):
+		state.outcome = BattleState.Outcome.WON
+	elif state.outcome == BattleState.Outcome.ONGOING and progress.out_of_turns():
+		state.outcome = BattleState.Outcome.LOST
+
+
+func _apply_board_aftermath(game: LinkGame, state: BattleState, result: MoveResult, report: TurnReport) -> void:
+	var mud_hit := false
+	for step in result.steps:
+		for b in step.broken:
+			mud_hit = mud_hit or b["kind"] == "mud"
+	var events := game.end_turn(mud_hit)
+	var board_dmg: int = events["bombs"].size() * BOMB_DAMAGE + events["toads"] * TOAD_SPIT + int(events.get("fire_damage", 0))
+	if board_dmg > 0 and state.outcome == BattleState.Outcome.ONGOING:
+		state.hero_hp = maxi(state.hero_hp - board_dmg, 0)
+		if state.hero_hp == 0:
+			state.outcome = BattleState.Outcome.LOST
+	if state.outcome != BattleState.Outcome.ONGOING or not report.board_spell:
+		return
+	var power := state.monster.special_power
+	match report.board_spell:
+		"toads", "burp":
+			game.place("poison_toad", power, 1)
+		"bomb":
+			var placed := game.place("time_bomb", 1, 1)
+			for p in placed:
+				game.board.get_cell(p).timer = BOMB_TIMER
+		"potion":
+			game.place("potion_bottle", 1, 1)
+		"web", "ice", "marks":
+			game.cover("mark" if report.board_spell == "marks" else report.board_spell, power)
+		"thorns":
+			game.cover("thorn", power)
+		"fire":
+			game.cover("fire", power, 2)
+		"lock_color":
+			game.lock_color(-1, 1)
+		"steal_special":
+			game.steal_special(power)
 
 
 ## Whether to use the hero skill now. Hồi Quang waits until it can heal in full; anything else
 ## goes as soon as the bar is full, like a player pressing the glowing button.
-func wants_skill(state: BattleState) -> bool:
-	if not state.skill_ready():
+func wants_skill(state: BattleState, slot := 1) -> bool:
+	if not state.skill_ready(slot):
 		return false
-	if state.rules.skill == "second_wind":
+	if state.skill_for_slot(slot) == "second_wind":
 		return state.rules.hero_max_hp - state.hero_hp >= state.rules.second_wind_heal
 	return true
 
@@ -94,7 +240,9 @@ func choose(game: LinkGame, state: BattleState) -> Array[Vector2i]:
 	var starts: Array[Vector2i] = []
 	for y in game.board.rows:
 		for x in game.board.columns:
-			starts.append(Vector2i(x, y))
+			var p := Vector2i(x, y)
+			if game.can_extend([], p):
+				starts.append(p)
 	_shuffle(starts)
 	for start in starts:
 		var path: Array[Vector2i] = [start]
@@ -115,18 +263,47 @@ func score(game: LinkGame, state: BattleState, path: Array[Vector2i]) -> float:
 	var weight := 0.3
 	match color:
 		Cell.BlockColor.PURPLE:
-			weight = 1.6 if state.shield > 0 else 0.3
+			weight = 1.6 if (state.shield > 0 and (_active_level == null or _active_level.kill)) else 0.3
 		Cell.BlockColor.RED:
-			weight = 1.5 if state.shield == 0 else 0.9
+			weight = (1.5 if state.shield == 0 else 0.9) if (_active_level == null or _active_level.kill) else 0.4
 		Cell.BlockColor.GREEN:
 			weight = 1.4 if state.hero_health() < 0.5 else 0.3
 		Cell.NO_COLOR:
 			weight = 1.0
+	var item_cols := {}
+	if _active_level and _active_level.rescue > 0:
+		for y in game.board.rows:
+			for x in game.board.columns:
+				var it := game.board.get_cell(Vector2i(x, y))
+				if it and it.is_item():
+					item_cols[x] = mini(int(item_cols.get(x, game.board.rows)), y)
 	var specials := 0
+	var bonus := 0.0
+	var touched := {}
 	for p in path:
-		if game.board.get_cell(p).is_special():
+		var c := game.board.get_cell(p)
+		if c.is_special():
 			specials += 1
-	return path.size() * weight + specials * 3.0
+		if c.fire > 0:
+			bonus += 2.4 if (_active_level and _active_level.cover == "fire") else 1.6
+		if c.thorn:
+			bonus -= 1.2 if state.hero_health() < 0.7 else 0.4
+		if _active_level and _active_level.cover == "footprint" and c.footprint:
+			bonus += 5.0
+		if item_cols.has(p.x) and p.y > int(item_cols[p.x]):
+			bonus += 3.5 if p.y == int(item_cols[p.x]) + 1 else 2.2
+		for d in Resolver.NEIGHBORS:
+			var q: Vector2i = p + d
+			if touched.has(q):
+				continue
+			touched[q] = true
+			var other := game.board.get_cell(q)
+			if other and (other.thorn or (other.is_blocker() and not other.is_item())):
+				if _active_level and ((_active_level.break_crates and other.blocker == _active_level.obstacle) or (_active_level.break_cover and other.thorn)):
+					bonus += 1.8
+				else:
+					bonus += 0.5
+	return path.size() * weight + specials * 3.0 + bonus
 
 
 ## Depth-first over the links starting with `path`; returns the best { "path", "score" }.
@@ -151,10 +328,18 @@ func _search(game: LinkGame, state: BattleState, path: Array[Vector2i]) -> Dicti
 	return best
 
 
-## A random walk from a random square, stopping at a random length of min_link or more.
+## A random walk from a random valid square, stopping at a random length of min_link or more.
 func _random_link(game: LinkGame) -> Array[Vector2i]:
+	var valid_starts: Array[Vector2i] = []
+	for y in game.board.rows:
+		for x in game.board.columns:
+			var p := Vector2i(x, y)
+			if game.can_extend([], p):
+				valid_starts.append(p)
+	if valid_starts.is_empty():
+		return []
 	for attempt in 200:
-		var path: Array[Vector2i] = [Vector2i(_rng.randi_range(0, game.board.columns - 1), _rng.randi_range(0, game.board.rows - 1))]
+		var path: Array[Vector2i] = [valid_starts[_rng.randi_range(0, valid_starts.size() - 1)]]
 		while path.size() < MAX_LINK:
 			if path.size() >= game.rules.min_link and _rng.randf() < 0.4:
 				break

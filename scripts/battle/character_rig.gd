@@ -301,10 +301,10 @@ func impact_times(clip: StringName) -> Array[float]:
 	return times
 
 
-## Whether `clip` is drawn for the look worn now. Under a variant (the broom) only the variant's
-## own clips count, so a move drawn without the broom doesn't play while he holds one.
+## Whether `clip` is drawn for the look worn now. Under a variant (the broom) or unarmed look
+## only clips drawn for that look count, so sword moves don't play unarmed or with a broom.
 func fits_look(clip: StringName) -> bool:
-	return has_clip(clip) and (variant == "" or _variant_clips.has(String(clip)))
+	return has_clip(clip) and (variant == "" or _variant_clips.has(String(clip))) and (_outfit_folder() != "unarmed" or _outfit_clips.has(String(clip)))
 
 
 ## How long a move's wind-up takes: up to the clip's impact frame, or `fallback` seconds when
@@ -383,10 +383,21 @@ func _outfit_folder() -> String:
 	return "" if worn in ["", "rookie"] else worn
 
 
+func _outfit_dir(name: String) -> String:
+	if name == "unarmed":
+		var custom := "res://assets/characters/%s/anim/unarmed/" % character_id
+		if ResourceLoader.exists(custom + "anim.json"):
+			return custom
+		return "res://assets/characters/hero_rookie/anim/unarmed/"
+	return "res://assets/characters/%s/anim/%s/" % [character_id, name]
+
+
 ## The clips of anim/`name`/anim.json, each carrying its sheet layout (frame_size, columns).
 func _clip_set(name: String) -> Dictionary:
-	var path := "res://assets/characters/%s/anim/%s/anim.json" % [character_id, name]
-	if name.is_empty() or not ResourceLoader.exists(path):
+	if name.is_empty():
+		return {}
+	var path := _outfit_dir(name) + "anim.json"
+	if not ResourceLoader.exists(path):
 		return {}
 	var json: JSON = load(path)
 	if not json.data is Dictionary:
@@ -413,13 +424,13 @@ func _merge_clips() -> void:
 
 
 func _clip_sheet_for(clip: StringName) -> Texture2D:
-	var folder := "anim/"
+	var dir := "res://assets/characters/%s/anim/" % character_id
 	if _variant_clips.has(String(clip)):
-		folder = "anim/%s/" % variant
+		dir = "res://assets/characters/%s/anim/%s/" % [character_id, variant]
 	elif _outfit_clips.has(String(clip)):
-		folder = "anim/%s/" % _outfit_folder()
+		dir = _outfit_dir(_outfit_folder())
 	for stem in ["%s_%s" % [WEAR_NAMES[wear], clip], "fresh_%s" % clip, String(clip)]:
-		var path := "res://assets/characters/%s/%s%s.png" % [character_id, folder, stem]
+		var path := "%s%s.png" % [dir, stem]
 		if not _sheets.has(path):
 			_sheets[path] = load(path) if ResourceLoader.exists(path) else null
 		if _sheets[path]:

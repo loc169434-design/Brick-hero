@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MonsterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/monster_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gingerbread_guard"
+display_name = "Lính Bánh Gừng"
+max_hp = 34
+attack = 9
+countdown = 3
+split_into = "gingerbread_mini"
+split_count = 2
+tile_theme = "gingerbread_house"
+background = "gingerbread_house"

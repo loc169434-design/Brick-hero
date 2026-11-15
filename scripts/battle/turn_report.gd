@@ -66,6 +66,15 @@ var held := 0
 var rallied := 0
 ## Health Hắc Trảm cost the hero.
 var self_damage := 0
+## Rễ Trói: rooted the monster (attack held) and pulled flying monsters down this many turns.
+var rooted := false
+var grounded := 0
+## Health the monster healed itself (MonsterData.special "self_heal").
+var monster_healed := 0
+## Hero specials stolen off the board ("steal_special").
+var specials_stolen := 0
+## Damage from linking through thorn tiles this move.
+var thorn_damage := 0
 ## Damage Hộ Thể took off the monster's attack.
 var guarded := 0
 ## A booster used ("potion"), played by the fight like a skill.

@@ -119,6 +119,17 @@ func _draw_medal(center: Vector2) -> void:
 		if level.get(kind) and _badges.get(kind):
 			_canvas.draw_texture_rect(_badges[kind], Rect2(center + Vector2(70, -10), Vector2(96, 96)), false)
 			break
+	if level.unarmed_mode:
+		var badge := Rect2(center + Vector2(-280, -4), Vector2(180, 46))
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.75, 0.22, 0.18)
+		style.border_color = INK
+		style.set_border_width_all(4)
+		style.set_corner_radius_all(20)
+		_canvas.draw_style_box(style, badge)
+		var label := "TAY KHÔNG"
+		var w := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_canvas.draw_string(_font, Vector2(badge.get_center().x - w / 2, badge.position.y + 31), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PAPER)
 
 
 ## The goals as icon + number chips in one row.
@@ -158,11 +169,23 @@ func _draw_goals(center: Vector2) -> void:
 				box.set_corner_radius_all(16)
 				_canvas.draw_style_box(box, icon.grow(-4))
 			"crate":
-				_draw_texture(_art.texture(Cell.obstacle(level.obstacle, maxi(level.crate_layers, 1))), icon)
+				var tex := _art.texture(Cell.obstacle(level.obstacle, maxi(level.crate_layers, 1)))
+				if tex:
+					_draw_texture(tex, icon)
+				else:
+					_draw_fallback_icon(level.obstacle, icon)
 			"cover":
-				_draw_texture(_art.overlay(level.cover, level.cover_layers), icon)
+				var tex := _art.overlay(level.cover, level.cover_layers)
+				if tex:
+					_draw_texture(tex, icon)
+				else:
+					_draw_fallback_icon(level.cover, icon)
 			"rescue":
-				_draw_texture(_art.texture(Cell.obstacle(level.rescue_item)), icon)
+				var tex := _art.texture(Cell.obstacle(level.rescue_item))
+				if tex:
+					_draw_texture(tex, icon)
+				else:
+					_draw_fallback_icon(level.rescue_item, icon)
 			"bonus":
 				_draw_texture(_badges.get("bonus"), icon)
 			"turns":
@@ -181,6 +204,32 @@ func _draw_goals(center: Vector2) -> void:
 func _draw_texture(texture: Texture2D, rect: Rect2) -> void:
 	if texture:
 		_canvas.draw_texture_rect(texture, rect, false)
+
+
+func _draw_fallback_icon(kind: String, rect: Rect2) -> void:
+	var c := rect.get_center()
+	var s := rect.size.x * 0.36
+	match kind:
+		"root":
+			_canvas.draw_rect(rect.grow(-8), Color(0.45, 0.28, 0.14))
+			_canvas.draw_line(c + Vector2(-s, s), c + Vector2(s, -s), INK, 4.0)
+		"candy":
+			_canvas.draw_rect(rect.grow(-8), Color(0.95, 0.55, 0.72))
+			_canvas.draw_rect(rect.grow(-8), INK, false, 3.0)
+		"thorn":
+			_canvas.draw_circle(c, s, Color(0.24, 0.55, 0.25))
+		"fire":
+			_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, s), c + Vector2(-s, s)]), Color(1.0, 0.45, 0.1))
+		"footprint":
+			_canvas.draw_circle(c + Vector2(0, 4), s * 0.65, INK)
+		"prison_key":
+			_canvas.draw_circle(c + Vector2(-s * 0.4, 0), s * 0.45, GOLD, false, 5.0)
+			_canvas.draw_line(c, c + Vector2(s, 0), GOLD, 5.0)
+		"kid_cage":
+			_canvas.draw_rect(rect.grow(-10), INK, false, 4.0)
+			_canvas.draw_line(Vector2(c.x, rect.position.y + 10), Vector2(c.x, rect.end.y - 10), INK, 3.0)
+		_:
+			_canvas.draw_circle(c, s, Color(0.6, 0.4, 0.7))
 
 
 func _draw_stars(center: Vector2) -> void:

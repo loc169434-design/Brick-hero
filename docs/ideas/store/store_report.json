@@ -1,0 +1,176 @@
+{
+  "branch": "art/store",
+  "pass": true,
+  "deliverables": [
+    {
+      "path": "assets/ui/store/app_icon_1024.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "file_bytes": 1402308,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_rgb": [
+        [
+          86,
+          41,
+          38
+        ],
+        [
+          89,
+          39,
+          40
+        ],
+        [
+          95,
+          62,
+          43
+        ],
+        [
+          238,
+          163,
+          96
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "path": "assets/ui/store/adaptive_fg_432.png",
+      "width": 432,
+      "height": 432,
+      "mode": "RGBA",
+      "file_bytes": 82998,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "green_spill_px": 0,
+      "transparent_corners_ok": true,
+      "max_radius_from_center_px": 130.55,
+      "pixels_outside_264px_circle": 0,
+      "safe_zone_264px_ok": true,
+      "pass": true
+    },
+    {
+      "path": "assets/ui/store/adaptive_bg_432.png",
+      "width": 432,
+      "height": 432,
+      "mode": "RGB",
+      "file_bytes": 276056,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_rgb": [
+        [
+          239,
+          225,
+          214
+        ],
+        [
+          162,
+          144,
+          134
+        ],
+        [
+          165,
+          147,
+          142
+        ],
+        [
+          168,
+          148,
+          141
+        ]
+      ],
+      "white_border_px": 0,
+      "pass": true
+    },
+    {
+      "path": "assets/ui/store/splash_1080x1920.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "file_bytes": 2508266,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_rgb": [
+        [
+          153,
+          206,
+          237
+        ],
+        [
+          197,
+          226,
+          242
+        ],
+        [
+          28,
+          57,
+          35
+        ],
+        [
+          47,
+          72,
+          43
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "path": "assets/ui/store/feature_1024x500.png",
+      "width": 1024,
+      "height": 500,
+      "mode": "RGB",
+      "file_bytes": 876538,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_rgb": [
+        [
+          215,
+          198,
+          204
+        ],
+        [
+          219,
+          203,
+          204
+        ],
+        [
+          37,
+          43,
+          39
+        ],
+        [
+          16,
+          17,
+          15
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "path": "assets/ui/store/logo_title.png",
+      "width": 900,
+      "height": 360,
+      "mode": "RGBA",
+      "file_bytes": 288227,
+      "size_ok": true,
+      "mode_ok": true,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "green_spill_px": 0,
+      "transparent_corners_ok": true,
+      "pass": true
+    }
+  ],
+  "raw_sources_dir": "docs/ideas/store/raw",
+  "notes_file": "docs/ideas/store/notes.md"
+}

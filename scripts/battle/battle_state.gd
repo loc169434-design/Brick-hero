@@ -19,6 +19,7 @@ const SKILLS := {
 	"royal_rally": "HIỆU LỆNH",
 	"obsidian_cleave": "HẮC TRẢM",
 	"frost_nova": "BĂNG PHONG",
+	"root_bind": "RỄ TRÓI",
 }
 
 var rules: BattleRules
@@ -48,6 +49,8 @@ var guard := 0
 var delayed := false
 ## Hiệu Lệnh: moves left with red squares hitting harder (rules.royal_rally_power).
 var rally_turns := 0
+## Rễ Trói: turns remaining that a flying monster is pulled to the ground.
+var grounded_turns := 0
 ## The monster has flown into a rage (MonsterData.rage_below): faster, harder attacks.
 var raging := false
 var gold := 0
@@ -119,18 +122,26 @@ func apply_move(result: MoveResult, free := false) -> TurnReport:
 	var yellow := 0.0
 	var purple := 0.0
 	var smashes := 0
+	var thorn_hits := 0
+	var red_power := _effective_red_damage()
 	for step in result.steps:
 		var mult := 1.0 + rules.chain_step * (step.chain - 1)
 		var counts := step.count_by_color()
-		red += counts.get(Cell.BlockColor.RED, 0) * rules.red_damage * mult
+		red += counts.get(Cell.BlockColor.RED, 0) * red_power * mult
 		green += counts.get(Cell.BlockColor.GREEN, 0) * rules.green_heal * mult
 		yellow += counts.get(Cell.BlockColor.YELLOW, 0) * rules.yellow_gold * mult
 		purple += counts.get(Cell.BlockColor.PURPLE, 0) * rules.purple_shield * mult
+		thorn_hits += step.thorn_hits
 		if step.chain >= rules.layer_break_chain:
 			smashes += 1
 		for cell in step.cleared_cells:
 			if cell.critical:
 				report.critical = true
+	if thorn_hits > 0 and not free:
+		report.thorn_damage = mini(thorn_hits * rules.thorn_damage, hero_hp)
+		hero_hp -= report.thorn_damage
+		if hero_hp == 0:
+			outcome = Outcome.LOST
 	# Under a curse the sword hits softer: a broom sweeps for half, a toad's tongue for 1 a square.
 	if broom_turns > 0 and result.path.size() >= BROOM_BREAK_LINK:
 		broom_turns = 0
@@ -164,10 +175,10 @@ func apply_move(result: MoveResult, free := false) -> TurnReport:
 	if not free:
 		_tick_curses(result, report)
 
-	if monster_hp <= 0 or outcome == Outcome.LOST:
-		if monster_hp <= 0:
-			outcome = Outcome.WON
+	if monster_hp <= 0:
 		outcome = Outcome.WON
+	elif outcome == Outcome.LOST:
+		pass
 	elif monster.counterattacks and not free:
 		countdown -= 1
 		if countdown <= 0:
@@ -195,14 +206,22 @@ func apply_move(result: MoveResult, free := false) -> TurnReport:
 				"":
 					pass
 				_:
-					# Spells on the board are cast by the fight (BattleManager.cast).
-					report.board_spell = _next_spell()
+					# Self-heal resolves on the monster immediately; board spells wait for BattleManager.
+					var spell := _next_spell()
+					if spell == "self_heal":
+						var heal_amount := maxi(monster.special_power, 8)
+						report.monster_healed = mini(monster.max_hp - monster_hp, heal_amount)
+						monster_hp += report.monster_healed
+					else:
+						report.board_spell = spell
 			countdown = attack_every()
 			if hero_hp == 0:
 				outcome = Outcome.LOST
 	report.rage_gained = _gain_rage(result)
 	report.outcome = outcome
 	if not free:
+		if grounded_turns > 0:
+			grounded_turns -= 1
 		moves += 1
 	return report
 
@@ -219,12 +238,18 @@ func drink_potion(amount: int) -> TurnReport:
 	return report
 
 
-## Whether the hero skill can be used now: the bar is full, the fight is on, and the skill would
-## do something (Hồi Quang needs the hero hurt).
-func skill_ready() -> bool:
-	if outcome != Outcome.ONGOING or rage < rules.rage_max or not SKILLS.has(rules.skill) or toad_turns > 0:
+func skill_for_slot(slot := 1) -> String:
+	if rules.unarmed:
+		return ""
+	return rules.skill_2 if slot == 2 else rules.skill
+
+
+## Whether the hero skill in `slot` (1 or 2) can be used now: full bar, fight on, and effective.
+func skill_ready(slot := 1) -> bool:
+	var chosen := skill_for_slot(slot)
+	if rules.unarmed or outcome != Outcome.ONGOING or rage < rules.rage_max or not SKILLS.has(chosen) or toad_turns > 0:
 		return false
-	match rules.skill:
+	match chosen:
 		"second_wind":
 			return hero_hp < rules.hero_max_hp
 		"iron_guard":
@@ -234,42 +259,43 @@ func skill_ready() -> bool:
 	return true
 
 
-## Spends the full bar on the hero skill. It isn't a move: the monster's countdown doesn't tick.
-## Its amounts are fixed: no critical hit, no chain.
-func use_skill() -> TurnReport:
+## Spends the full bar on the hero skill in `slot` (1 or 2). Not a move: countdown doesn't tick.
+func use_skill(slot := 1) -> TurnReport:
 	var report := TurnReport.new()
 	report.outcome = outcome
-	if not skill_ready():
+	if not skill_ready(slot):
 		return report
+	var chosen := skill_for_slot(slot)
 	rage = 0
-	report.skill = rules.skill
-	match rules.skill:
+	report.skill = chosen
+	var red_power := _effective_red_damage()
+	match chosen:
 		"armor_breaker":
-			_strike(rules.armor_breaker_squares * rules.red_damage, rules.armor_breaker_shield, 0, report)
+			_strike(rules.armor_breaker_squares * red_power, rules.armor_breaker_shield, 0, report)
 		"second_wind":
 			report.heal = mini(rules.second_wind_heal, rules.hero_max_hp - hero_hp)
 			hero_hp += report.heal
 		"thunder_slash":
-			_strike(rules.thunder_slash_squares * rules.red_damage, 0, 0, report)
+			_strike(rules.thunder_slash_squares * red_power, 0, 0, report)
 			_hold_back(1, report)
 		"iron_guard":
 			guard = rules.iron_guard_block
 			report.guard = guard
 		"blade_vortex":
 			report.hits = rules.blade_vortex_hits
-			_strike(rules.blade_vortex_hits * rules.blade_vortex_squares * rules.red_damage, 0, 0, report)
+			_strike(rules.blade_vortex_hits * rules.blade_vortex_squares * red_power, 0, 0, report)
 		"starfall_strike":
-			report.damage = mini(roundi(rules.starfall_squares * rules.red_damage), monster_hp)
+			report.damage = mini(roundi(rules.starfall_squares * red_power), monster_hp)
 			monster_hp -= report.damage
 			report.pierced = true
 		"tumble_cut":
-			_strike(rules.tumble_cut_squares * rules.red_damage, 0, 0, report)
+			_strike(rules.tumble_cut_squares * red_power, 0, 0, report)
 			if poison_turns > 0:
 				poison = 0
 				poison_turns = 0
 				report.cured = true
 		"shield_charge":
-			_strike(rules.shield_charge_squares * rules.red_damage, 0, rules.shield_charge_layers, report)
+			_strike(rules.shield_charge_squares * red_power, 0, rules.shield_charge_layers, report)
 			_hold_back(1, report)
 		"royal_rally":
 			report.heal = mini(rules.royal_rally_heal, rules.hero_max_hp - hero_hp)
@@ -277,18 +303,44 @@ func use_skill() -> TurnReport:
 			rally_turns = rules.royal_rally_moves
 			report.rallied = rally_turns
 		"obsidian_cleave":
-			report.damage = mini(roundi(rules.obsidian_cleave_squares * rules.red_damage), monster_hp)
+			report.damage = mini(roundi(rules.obsidian_cleave_squares * red_power), monster_hp)
 			monster_hp -= report.damage
 			report.pierced = true
 			report.self_damage = rules.obsidian_cleave_cost
 			hero_hp -= report.self_damage
 		"frost_nova":
-			_strike(rules.frost_nova_squares * rules.red_damage, 0, 0, report)
+			_strike(rules.frost_nova_squares * red_power, 0, 0, report)
 			_hold_back(rules.frost_nova_moves, report)
+		"root_bind":
+			_strike(rules.root_bind_squares * red_power, 0, 0, report)
+			_hold_back(rules.root_bind_moves, report)
+			report.rooted = true
+			grounded_turns = maxi(grounded_turns, rules.root_bind_ground_turns)
+			report.grounded = rules.root_bind_ground_turns
 	if monster_hp <= 0:
 		outcome = Outcome.WON
 	report.outcome = outcome
 	return report
+
+
+func is_grounded() -> bool:
+	return not monster.flying or grounded_turns > 0
+
+
+## Monster parts spawned when this monster splits on death (`split_into`).
+func split_monsters() -> Array[MonsterData]:
+	var spawns: Array[MonsterData] = []
+	if monster.split_into.is_empty():
+		return spawns
+	var path := "res://data/monsters/%s.tres" % monster.split_into
+	if not ResourceLoader.exists(path):
+		return spawns
+	var child: MonsterData = load(path)
+	if child == null:
+		return spawns
+	for i in maxi(monster.split_count, 1):
+		spawns.append(child)
+	return spawns
 
 
 ## Holds the monster's coming attack back `moves` moves, once per attack: a second hold before
@@ -318,6 +370,8 @@ func _strike(red: float, shield_points: float, smashes: int, report: TurnReport)
 
 ## Plain squares cleared and fusions set off fill the bar, up to rules.rage_per_move a move.
 func _gain_rage(result: MoveResult) -> int:
+	if rules.unarmed:
+		return 0
 	var squares := 0
 	var fusions := 0
 	for step in result.steps:
@@ -331,11 +385,23 @@ func _gain_rage(result: MoveResult) -> int:
 	return gain
 
 
+func _effective_red_damage() -> float:
+	return 1.0 if rules.unarmed else rules.red_damage
+
+
+func _effective_armor() -> int:
+	return 0 if rules.unarmed else rules.armor
+
+
+func _effective_crit_guard() -> float:
+	return 0.0 if rules.unarmed else rules.crit_guard
+
+
 ## What a monster attack takes off the hero after the armour.
 func monster_hit(critical: bool) -> int:
-	var crit_bonus := (rules.monster_crit_multiplier - 1.0) * (1.0 - rules.crit_guard) if critical else 0.0
+	var crit_bonus := (rules.monster_crit_multiplier - 1.0) * (1.0 - _effective_crit_guard()) if critical else 0.0
 	var rage := RAGE_POWER if raging else 1.0
-	return maxi(roundi(monster.attack * rage * (1.0 + crit_bonus)) - rules.armor, 1)
+	return maxi(roundi(monster.attack * rage * (1.0 + crit_bonus)) - _effective_armor(), 1)
 
 
 ## Moves between the monster's attacks, sped up by the war drum, but never under 2.

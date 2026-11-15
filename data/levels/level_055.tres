@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 55
+monsters = PackedStringArray("witch_elder")
+background = "gingerbread_house"
+tile_theme = "gingerbread_house"
+kill = true
+cover = "fire"
+cover_count = 3
+cover_layers = 2

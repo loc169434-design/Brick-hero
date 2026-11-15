@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 43
+monsters = PackedStringArray("dungeon_rat")
+background = "dark_forest"
+tile_theme = "dark_forest"
+turns = 16
+kill = false
+obstacle = "root"
+crates = 4
+crate_layers = 1
+crate_rows = Vector2i(3, 5)
+rescue = 1
+rescue_item = "prison_key"
+board_seed = 4301
+unarmed_mode = true

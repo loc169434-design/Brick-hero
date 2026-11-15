@@ -63,9 +63,13 @@ var _next_up := false
 var state: BattleState
 var encounter_index := 0
 var _advance_on_restart := false
+var _base_rules: BattleRules
+var _base_encounters: Array[MonsterData] = []
 
 
 func _ready() -> void:
+	_base_rules = rules
+	_base_encounters = encounters.duplicate()
 	board.move_finished.connect(_on_move_finished)
 	board.smashed.connect(_on_smashed)
 	if booster_bar:
@@ -78,7 +82,9 @@ func _ready() -> void:
 	board.orb_targets = battle_view.orb_targets()
 	battle_view.tile_thrown.connect(board.throw_lifted)
 	if skill_bar:
-		skill_bar.pressed.connect(_on_skill_pressed)
+		skill_bar.pressed.connect(_on_skill_pressed.bind(1))
+		if skill_bar.has_signal("second_pressed"):
+			skill_bar.second_pressed.connect(_on_skill_pressed.bind(2))
 	_start()
 
 
@@ -116,10 +122,16 @@ func _on_restarted() -> void:
 
 func _start() -> void:
 	if _advance_on_restart:
-		encounter_index = (encounter_index + 1) % encounters.size()
+		encounter_index = (encounter_index + 1) % maxi(encounters.size(), 1)
 		_advance_on_restart = false
+	if not _base_encounters.is_empty():
+		encounters = _base_encounters.duplicate()
 	if level:
 		encounter_index = 0
+		if _base_rules:
+			rules = BattleRules.make_unarmed(_base_rules) if level.unarmed_mode else _base_rules
+	elif _base_rules:
+		rules = _base_rules
 	state = BattleState.new(rules, monster())
 	state.rng.randomize()
 	var sky := Weather.pick(monster().background, state.rng, level.times if level else PackedStringArray(), level.weathers if level else PackedStringArray())
@@ -133,7 +145,7 @@ func _start() -> void:
 		progress = LevelProgress.new(level)
 		if level.hero_hp > 0:
 			state.hero_hp = level.hero_hp
-		board.prepare(level.board_seed, _set_up_board)
+		board.prepare(level.board_seed, _set_up_board, level.board_shape)
 		battle_view.show_goal(progress)
 	battle_view.show_state(state)
 	if skill_bar:
@@ -248,18 +260,18 @@ func _on_move_finished(result: MoveResult) -> void:
 
 ## The skill goes off only between moves, with the bar full. It waits for the last move to finish
 ## playing out above the board, and the board waits for the skill.
-func _on_skill_pressed() -> void:
-	if not state.skill_ready() or not board.can_act() or not board.path.is_empty():
+func _on_skill_pressed(slot := 1) -> void:
+	if not state.skill_ready(slot) or not board.can_act() or not board.path.is_empty():
 		skill_bar.refuse()
 		return
 	var fight := state
 	board.locked = true
 	while battle_view.is_playing():
 		await get_tree().process_frame
-	if fight != state or not state.skill_ready():
+	if fight != state or not state.skill_ready(slot):
 		board.locked = false
 		return
-	var report := state.use_skill()
+	var report := state.use_skill(slot)
 	if level:
 		_judge(report)
 	skill_bar.refresh()
@@ -277,7 +289,7 @@ func _board_turn(result: MoveResult, report: TurnReport) -> void:
 		for b in step.broken:
 			mud_hit = mud_hit or b["kind"] == "mud"
 	var events := board.end_turn(mud_hit)
-	report.board_damage = events["bombs"].size() * BOMB_DAMAGE + events["toads"] * TOAD_SPIT
+	report.board_damage = events["bombs"].size() * BOMB_DAMAGE + events["toads"] * TOAD_SPIT + int(events.get("fire_damage", 0))
 	if not events["potions"].is_empty() and state.outcome == BattleState.Outcome.ONGOING:
 		state.toad_turns = TOAD_TURNS
 		report.turned_toad = true
@@ -318,6 +330,14 @@ func _cast(report: TurnReport) -> void:
 			board.drop_obstacle("potion_bottle", 1, 1)
 		"web", "ice", "marks":
 			board.cover("mark" if report.board_spell == "marks" else report.board_spell, power)
+		"thorns":
+			board.cover("thorn", power)
+		"fire":
+			board.cover("fire", power, 2)
+		"lock_color":
+			board.lock_color(-1, 1)
+		"steal_special":
+			board.steal_special(power)
 
 
 ## The witch throws the tile she took hold of. If the player cleared it first, the spell breaks:
@@ -370,11 +390,12 @@ func _judge(report: TurnReport) -> void:
 		state.monster_hp = maxi(state.monster_hp, 1)
 		state.outcome = BattleState.Outcome.ONGOING
 		down = false
-	var more := state.monster.next_phase != "" or encounter_index < encounters.size() - 1
+	var has_splits := not state.split_monsters().is_empty()
+	var more := state.monster.next_phase != "" or has_splits or encounter_index < encounters.size() - 1
 	if down and more:
 		_next_up = true
-		# A boss changing form isn't knocked out.
-		if state.monster.next_phase:
+		# A boss changing form or splitting isn't knocked out.
+		if state.monster.next_phase or has_splits:
 			report.outcome = BattleState.Outcome.ONGOING
 	elif state.outcome != BattleState.Outcome.LOST and progress.goals_met(down):
 		state.outcome = BattleState.Outcome.WON
@@ -395,12 +416,16 @@ func _bring_on_next() -> void:
 	if fight != state:
 		return
 	var next: MonsterData
+	var splits := state.split_monsters()
 	if state.monster.next_phase:
 		await battle_view.play_transform()
 		if fight != state:
 			return
 		next = load("res://data/monsters/%s.tres" % state.monster.next_phase)
 	else:
+		if not splits.is_empty():
+			for i in splits.size():
+				encounters.insert(encounter_index + 1 + i, splits[i])
 		encounter_index += 1
 		next = monster()
 	var carried := state

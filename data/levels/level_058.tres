@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 58
+monsters = PackedStringArray("witch_three_faced")
+background = "gingerbread_house"
+tile_theme = "gingerbread_house"
+kill = true
+obstacle = "candy"
+crates = 3
+crate_layers = 2
+crate_rows = Vector2i(2, 4)
+cover = "fire"
+cover_count = 1
+cover_layers = 2
+boss = true
+chapter = 5

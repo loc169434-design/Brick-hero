@@ -4,6 +4,7 @@ extends RefCounted
 
 var columns: int
 var rows: int
+var shape := ""
 var _cells: Array = []
 
 
@@ -15,6 +16,38 @@ func _init(p_columns: int, p_rows: int) -> void:
 
 func is_inside(p: Vector2i) -> bool:
 	return p.x >= 0 and p.x < columns and p.y >= 0 and p.y < rows
+
+
+func is_hole(p: Vector2i) -> bool:
+	var cell := get_cell(p)
+	return cell != null and cell.is_hole()
+
+
+## Applies an irregular board shape ("pyramid", "u", "twin_islands", or "" for full rectangle)
+## by marking hole squares as Cell.hole() and clearing previous holes.
+func apply_shape(p_shape: String) -> void:
+	shape = p_shape
+	for y in rows:
+		for x in columns:
+			var p := Vector2i(x, y)
+			if is_hole(p):
+				set_cell(p, null)
+			if _is_shape_hole(p_shape, p):
+				set_cell(p, Cell.hole())
+
+
+func _is_shape_hole(p_shape: String, p: Vector2i) -> bool:
+	match p_shape:
+		"pyramid":
+			if p.y == 0:
+				return p.x <= 1 or p.x >= columns - 2
+			if p.y == 1:
+				return p.x == 0 or p.x == columns - 1
+		"u":
+			return p.y <= 2 and p.x >= 2 and p.x <= columns - 3
+		"twin_islands":
+			return p.x == columns / 2
+	return false
 
 
 func get_cell(p: Vector2i) -> Cell:
@@ -58,4 +91,6 @@ static func _cell_from_char(ch: String) -> Cell:
 			return Cell.obstacle("rock", 2)
 		"F":
 			return Cell.obstacle("orc_flag")
+		"#":
+			return Cell.hole()
 	return null

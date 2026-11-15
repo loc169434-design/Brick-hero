@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/monster_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "witch_three_faced"
+display_name = "Mụ Già Ba Mặt"
+max_hp = 195
+shield = 12
+shield_layers = 2
+attack = 14
+countdown = 3
+special = "fire, lock_color, self_heal"
+special_power = 2
+rage_below = 0.35
+crit_every = 3
+tile_theme = "gingerbread_house"
+background = "gingerbread_house"

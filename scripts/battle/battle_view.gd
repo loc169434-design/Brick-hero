@@ -75,6 +75,7 @@ const CRIT_ZOOM := 1.12
 const SKILL_COMICS := {
 	"armor_breaker": "armor_break", "second_wind": "second_wind", "thunder_slash": "thunder_slash",
 	"iron_guard": "iron_guard", "blade_vortex": "blade_vortex", "starfall_strike": "starfall",
+	"root_bind": "root_bind",
 }
 const SKILL_NAME_AT := Vector2(HERO_FEET.x + 40, 150)
 ## The monster's attacks, taken in turn.
@@ -384,12 +385,15 @@ func _show_afflictions(report: TurnReport) -> void:
 	if report.poison_damage > 0:
 		_float("-%d" % report.poison_damage, over_head + Vector2(-60, 0), POISON)
 		_hero.flash()
+	if report.thorn_damage > 0:
+		_float("-%d" % report.thorn_damage, over_head + Vector2(0, -35), HURT_SPARK)
+		_hero.flash()
 	if report.board_damage > 0:
 		_float("-%d" % report.board_damage, over_head + Vector2(60, 0), HURT_SPARK)
 		_hero.react(&"hurt", 0.6)
 		Sfx.play(&"boom")
 		impact.emit(0.5, 0.06)
-	if report.poison_damage > 0 or report.board_damage > 0:
+	if report.poison_damage > 0 or report.thorn_damage > 0 or report.board_damage > 0:
 		_hero.set_health(_state.hero_health())
 	if report.turned_toad:
 		_turn_toad(true)
@@ -792,6 +796,19 @@ func _hero_skill(report: TurnReport) -> void:
 			await _move_obsidian_cleave(report)
 		"frost_nova":
 			await _move_frost_nova(report)
+		"root_bind":
+			var root_clip := &"skill_root_bind"
+			var drawn := _hero.fits_look(root_clip)
+			_hero.react(root_clip if drawn else &"bash", 0.0)
+			await _wait(0.25)
+			var feet := MONSTER_FEET + Vector2(0, -30)
+			_flash("shockwave", feet, 0.25, 1.5, 0.45, 0.0, true)
+			for i in 6:
+				_sparks.flare(feet + Vector2(randf_range(-70, 70), randf_range(-90, 20)), HP_HERO, 1.5)
+			_land_hit(report, "bam")
+			_show_held(report, "RỄ TRÓI +%d LƯỢT", HP_HERO)
+			await _wait(0.45)
+			_hero.react(&"idle")
 	_camera(1.0, SIZE / 2, 0.35)
 
 
@@ -1057,7 +1074,7 @@ func _monster_move(report: TurnReport, fight: int) -> void:
 		await get_tree().create_timer(0.35).timeout
 		if fight != _fight:
 			return
-	if report.board_spell or report.poisoned or report.leeched > 0:
+	if report.board_spell or report.poisoned or report.leeched > 0 or report.monster_healed > 0:
 		await _monster_spell(report)
 		if fight == _fight:
 			_camera(1.0, SIZE / 2, 0.35)
@@ -1109,6 +1126,8 @@ const SPELL_CLIPS := {
 	"toads": [&"cast_toads", "zap"], "broom": [&"cast_broom", "zap"], "potion": [&"throw_potion", "whoosh"],
 	"burp": [&"burp_toads", "boom"], "web": [&"special", "whoosh"], "ice": [&"special", "zap"],
 	"bomb": [&"special", "boom"], "marks": [&"special", "heh"], "lift": [LIFT_CLIP, "zap"],
+	"thorns": [&"special", "zap"], "fire": [&"special", "boom"], "lock_color": [&"special", "heh"],
+	"steal_special": [&"special", "heh"], "self_heal": [&"special", "heh"],
 }
 
 
@@ -1130,8 +1149,9 @@ func _monster_spell(report: TurnReport) -> void:
 			_flash("toad_hop", _local(_monster.point("hand")) + Vector2(-80 - 90 * i, 60), 0.4, 0.6, 0.5)
 	if report.board_spell == "broom":
 		_flash("broom_spell", head + Vector2(80, 60), 0.5, 0.9, 0.4)
-	if report.leeched > 0:
-		_float("+%d" % report.leeched, MONSTER_FEET + Vector2(0, -230), HP_MONSTER.lightened(0.3))
+	var monster_gain := report.leeched + report.monster_healed
+	if monster_gain > 0:
+		_float("+%d" % monster_gain, MONSTER_FEET + Vector2(0, -230), HP_MONSTER.lightened(0.3))
 		_monster.set_health(_state.monster_health())
 	_hero_hit(report, "ouch", &"hurt")
 
@@ -1673,14 +1693,20 @@ func _draw_goal(center: Vector2) -> void:
 				var crate := _goal_art.texture(Cell.obstacle(level.obstacle, 1))
 				if crate:
 					_overlay.draw_texture_rect(crate, icon, false)
+				else:
+					_draw_goal_fallback(level.obstacle, icon)
 			"cover":
 				var cover := _goal_art.overlay(level.cover, level.cover_layers)
 				if cover:
 					_overlay.draw_texture_rect(cover, icon, false)
+				else:
+					_draw_goal_fallback(level.cover, icon)
 			"rescue":
 				var item := _goal_art.texture(Cell.obstacle(level.rescue_item))
 				if item:
 					_overlay.draw_texture_rect(item, icon, false)
+				else:
+					_draw_goal_fallback(level.rescue_item, icon)
 			"turns":
 				# An hourglass.
 				var c := icon.get_center()
@@ -1694,6 +1720,30 @@ func _draw_goal(center: Vector2) -> void:
 ## Where the coin sits, give or take the width of the number beside it.
 func _coin_center() -> Vector2:
 	return Vector2(HERO_BAR.x + BAR_SIZE.x - 40 - COIN_SIZE / 2, ROW_Y + COIN_SIZE / 2)
+
+
+func _draw_goal_fallback(kind: String, rect: Rect2) -> void:
+	var c := rect.get_center()
+	var s := rect.size.x * 0.36
+	match kind:
+		"root":
+			_overlay.draw_rect(rect.grow(-6), Color(0.45, 0.28, 0.14))
+		"candy":
+			_overlay.draw_rect(rect.grow(-6), Color(0.95, 0.55, 0.72))
+		"thorn":
+			_overlay.draw_circle(c, s, Color(0.24, 0.65, 0.28))
+		"fire":
+			_overlay.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, s), c + Vector2(-s, s)]), Color(1.0, 0.45, 0.1))
+		"footprint":
+			_overlay.draw_circle(c + Vector2(0, 3), s * 0.65, TEXT)
+		"prison_key":
+			_overlay.draw_circle(c + Vector2(-s * 0.4, 0), s * 0.45, GOLD, false, 3.0)
+			_overlay.draw_line(c, c + Vector2(s, 0), GOLD, 3.0)
+		"kid_cage":
+			_overlay.draw_rect(rect.grow(-7), TEXT, false, 3.0)
+			_overlay.draw_line(Vector2(c.x, rect.position.y + 7), Vector2(c.x, rect.end.y - 7), TEXT, 2.5)
+		_:
+			_overlay.draw_circle(c, s, Color(0.65, 0.45, 0.8))
 
 
 func _rounded(rect: Rect2, color: Color, radius: int, shadow := 0) -> void:

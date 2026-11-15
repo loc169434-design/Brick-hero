@@ -1,0 +1,25 @@
+{
+  "chapter": 5,
+  "after_level": 58,
+  "panels": [
+    "panel_01.png",
+    "panel_02.png",
+    "panel_03.png",
+    "panel_04.png",
+    "panel_05.png",
+    "panel_06.png"
+  ],
+  "text_baked": false,
+  "style_revision": 2,
+  "style_review": "approved_v2_issue_41",
+  "panel_heights": [
+    747,
+    747,
+    747,
+    747,
+    747,
+    747
+  ],
+  "layout": "vertical_variable_heights",
+  "gutter_px": 36
+}

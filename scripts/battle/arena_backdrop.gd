@@ -83,6 +83,8 @@ func load_background(id: String) -> void:
 	_dir = dir
 	if info.is_empty() or not ResourceLoader.exists(dir + "sky.png"):
 		var flat := "res://assets/bg/%s.png" % id
+		if not ResourceLoader.exists(flat):
+			flat = "res://assets/bg/battle/%s.png" % id
 		_flat = load(flat) if id and ResourceLoader.exists(flat) else null
 		_apply_sky()
 		return
@@ -226,6 +228,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _flat:
 		draw_texture_rect(_flat, Rect2(Vector2.ZERO, SIZE), false, _light)
+	elif _layers.is_empty() and background != "":
+		var sky_tint := Color(0.11, 0.17, 0.14) if background == "dark_forest" else Color(0.24, 0.14, 0.11) if background == "gingerbread_house" else Color(0.16, 0.18, 0.22)
+		var ground_tint := sky_tint.darkened(0.25)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE.x, 420)), sky_tint * _light)
+		draw_rect(Rect2(Vector2(0, 420), Vector2(SIZE.x, SIZE.y - 420)), ground_tint * _light)
 
 
 func _apply_sky() -> void:

@@ -25,13 +25,19 @@ extends Resource
 ## A boss's next form: when this one's health runs out it turns into that monster
 ## (data/monsters/<next_phase>.tres) instead of falling.
 @export var next_phase := ""
-## What its attacks do besides the damage: "rock" also throws a rock onto the board (an
-## obstacle of two layers), "drum" beats the war drum so every later attack comes a move
-## sooner (down to every 2 moves), even from the monster after it. "" for none.
+## Split monster id (e.g. gingerbread_guard -> "gingerbread_mini"): spawns `split_count` copies
+## in place of this monster when defeated.
+@export var split_into := ""
+@export var split_count := 2
+## True while airborne (root_bind drops flying monsters for 2 turns).
+@export var flying := false
+## What its attacks do besides the damage: "rock", "drum", "poison", "leech", "toads", "web",
+## "ice", "bomb", "marks", "lift", "broom", "potion", "burp", "thorns", "steal_special",
+## "lock_color", "fire", "self_heal" (comma-separated for cyclic spells). "" for none.
 @export var special := ""
 ## Below this share of its health the monster flies into a rage (like a berserker): it
 ## attacks a move sooner and RAGE_POWER harder for the rest of the fight. 0: never.
 @export var rage_below := 0.0
-## How strong the special is: poison per move for "poison", how many toads, webs, ice or marks
-## a board spell lays.
+## How strong the special is: poison per move for "poison", heal amount for "self_heal", or how
+## many obstacles/overlays/steals a spell lays.
 @export var special_power := 2

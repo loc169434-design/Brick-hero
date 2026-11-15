@@ -34,6 +34,10 @@ var owned: Array[String] = []
 var look := ""
 ## The hero skill taken into every fight, picked at the forge.
 var skill := Gear.STARTING_SKILL
+## Optional 2nd hero skill slot, unlocked after beating Act 3 boss (level 58).
+var skill_2 := ""
+## True during the Act 3 dungeon arc (after level 42, recovered upon winning level 48).
+var gear_lost := false
 ## Boosters in the bag, by Boosters id: how many of each.
 var boosters := {}
 
@@ -145,10 +149,27 @@ func finish_fight(id: String, won: bool, gold_after: int, star_count := 1) -> bo
 		return false
 	gold = maxi(gold_after, 0)
 	stars[id] = clampi(maxi(star_count, stars_at(id)), 1, 3)
+	var data := level(id)
+	if id == "42" and not is_cleared("48"):
+		gear_lost = true
+	elif (data and data.recovers_gear) or id == "48":
+		gear_lost = false
 	if is_cleared(id):
 		return false
 	cleared.append(id)
 	return true
+
+
+func is_unarmed(level_data: LevelData = null) -> bool:
+	return level_data.unarmed_mode if level_data else gear_lost
+
+
+func recover_gear() -> void:
+	gear_lost = false
+
+
+func battle_outfit() -> Dictionary:
+	return {"outfit": "unarmed"} if gear_lost else Gear.outfit(owned, look)
 
 
 ## Buys `id` at the forge if Gear.offer allows it. Returns whether it was bought.
@@ -182,6 +203,9 @@ func _follow_outfit() -> void:
 	if from and from != worn():
 		var own := Gear.outfit_skill(worn())
 		skill = own if own else Gear.STARTING_SKILL
+	var from_2 := Gear.skill_outfit(skill_2)
+	if from_2 and from_2 != worn():
+		skill_2 = ""
 
 
 ## The outfit he has on.
@@ -221,28 +245,52 @@ func use_booster(id: String) -> bool:
 	return true
 
 
+func _skill_allowed(id: String) -> bool:
+	var outfit := Gear.skill_outfit(id)
+	if outfit:
+		return outfit == worn()
+	return Gear.skill_unlocked(id, cleared)
+
+
+func has_skill_2_slot() -> bool:
+	return Gear.skill_2_unlocked(cleared)
+
+
 ## Takes skill `id` into the next fights if it's been learned, or it's the own skill of the
 ## outfit he has on. Returns whether it was picked.
 func pick_skill(id: String) -> bool:
-	var outfit := Gear.skill_outfit(id)
-	if outfit:
-		if outfit != worn():
-			return false
-	elif not Gear.skill_unlocked(id, cleared):
+	if not _skill_allowed(id):
 		return false
 	skill = id
+	if skill_2 == id:
+		skill_2 = ""
+	return true
+
+
+## Picks the 2nd skill slot (unlocked after clearing level 58). "" unequips it.
+func pick_skill_2(id: String) -> bool:
+	if not has_skill_2_slot():
+		return false
+	if id.is_empty():
+		skill_2 = ""
+		return true
+	if id == skill or not _skill_allowed(id):
+		return false
+	skill_2 = id
 	return true
 
 
 func to_dict() -> Dictionary:
-	return {"cleared": cleared.duplicate(), "gold": gold, "stars": stars.duplicate(), "owned": owned.duplicate(), "look": look, "skill": skill, "boosters": boosters.duplicate()}
+	return {"cleared": cleared.duplicate(), "gold": gold, "stars": stars.duplicate(), "owned": owned.duplicate(), "look": look, "skill": skill, "skill_2": skill_2, "boosters": boosters.duplicate()}
 
 
 func apply_dict(data: Dictionary) -> void:
 	cleared.clear()
 	for id in data.get("cleared", []):
-		if index_of(String(id)) >= 0 and not cleared.has(String(id)):
-			cleared.append(String(id))
+		var key := String(id)
+		if (index_of(key) >= 0 or has_level(key)) and not cleared.has(key):
+			cleared.append(key)
+	gear_lost = cleared.has("42") and not cleared.has("48")
 	gold = maxi(int(data.get("gold", 0)), 0)
 	owned.assign(Gear.STARTING)
 	var had: Array = data.get("owned", []).duplicate()
@@ -254,6 +302,8 @@ func apply_dict(data: Dictionary) -> void:
 	wear(String(data.get("look", "")))
 	skill = Gear.STARTING_SKILL
 	pick_skill(String(data.get("skill", "")))
+	skill_2 = ""
+	pick_skill_2(String(data.get("skill_2", "")))
 	boosters.clear()
 	var bag: Variant = data.get("boosters", {})
 	if bag is Dictionary:

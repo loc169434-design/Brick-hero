@@ -1,0 +1,89 @@
+{
+  "frame_size": [
+    512,
+    512
+  ],
+  "columns": 4,
+  "outfit": "unarmed",
+  "clips": {
+    "idle": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "attack": {
+      "frames": 12,
+      "fps": 24,
+      "loop": false,
+      "impact": 6
+    },
+    "combo": {
+      "frames": 16,
+      "fps": 24,
+      "loop": false,
+      "impact": 4,
+      "impacts": [
+        4,
+        9,
+        13
+      ]
+    },
+    "dash": {
+      "frames": 6,
+      "fps": 24,
+      "loop": false
+    },
+    "leap": {
+      "frames": 16,
+      "fps": 24,
+      "loop": false,
+      "impact": 10
+    },
+    "kick": {
+      "frames": 8,
+      "fps": 24,
+      "loop": false,
+      "impact": 3
+    },
+    "drink": {
+      "frames": 12,
+      "fps": 12,
+      "loop": false
+    },
+    "hurt": {
+      "frames": 8,
+      "fps": 24,
+      "loop": false
+    },
+    "dizzy": {
+      "frames": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "knocked": {
+      "frames": 8,
+      "fps": 24,
+      "loop": false
+    },
+    "scared": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "cheer": {
+      "frames": 8,
+      "fps": 12,
+      "loop": false
+    },
+    "victory": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "defeat": {
+      "frames": 12,
+      "fps": 12,
+      "loop": false
+    }
+  }
+}

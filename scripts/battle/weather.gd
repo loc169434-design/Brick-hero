@@ -17,6 +17,8 @@ const REGIONS := {
 	"orc_camp": {"hours": ["morning", "noon", "dusk"], "skies": ["clear", "clear", "clear", "rain"]},
 	"goblin_camp": {"hours": ["morning", "noon", "dusk", "night"], "skies": ["clear", "clear", "rain", "fog"]},
 	"swamp": {"hours": ["dusk", "night"], "skies": ["clear", "rain", "rain", "storm"]},
+	"dark_forest": {"hours": ["night", "night", "night", "dusk"], "skies": ["clear", "fog", "fog", "rain"]},
+	"gingerbread_house": {"hours": ["dusk", "night"], "skies": ["clear", "clear", "fog", "rain"]},
 }
 
 ## Names on the HUD, by hour or sky.

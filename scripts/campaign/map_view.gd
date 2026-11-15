@@ -54,7 +54,7 @@ const CLOUD_ART := ["res://assets/bg/orc_camp/cloud_1.png", "res://assets/bg/orc
 const BIRD_ART := "res://assets/bg/orc_camp/bird.png"
 const FIREFLY_ART := "res://assets/bg/swamp/firefly.png"
 ## Segments (counted from 1 at the bottom) where fireflies come out.
-const FIREFLY_SEGMENTS := [3]
+const FIREFLY_SEGMENTS := [3, 4]
 const FIREFLIES := 26
 var _cloud_art: Array[Texture2D] = []
 var _clouds: Array[Dictionary] = []
@@ -422,8 +422,11 @@ func _tap(at: Vector2) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, map_size()), Color(0.3, 0.5, 0.3))
 	for i in _segments.size():
+		var rect := Rect2(Vector2(0, (_segments.size() - 1 - i) * SCREEN.y), SCREEN)
 		if _segments[i]:
-			draw_texture_rect(_segments[i], Rect2(Vector2(0, (_segments.size() - 1 - i) * SCREEN.y), SCREEN), false)
+			draw_texture_rect(_segments[i], rect, false)
+		elif i >= 3:
+			draw_rect(rect, Color(0.14, 0.21, 0.16))
 	_draw_ambience()
 	_draw_cloud_shadows()
 	_draw_fireflies()

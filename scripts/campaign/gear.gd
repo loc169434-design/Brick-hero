@@ -39,8 +39,10 @@ const SKILL_AFTER := {
 	"iron_guard": "18",
 	"blade_vortex": "24",
 	"starfall_strike": "30",
+	"root_bind": "37",
 }
 const STARTING_SKILL := "armor_breaker"
+const SKILL_2_AFTER := "58"
 
 ## Each item: slot, name, price, `after` (the level that must be won first, "" for none),
 ## its shop `icon` (assets/ui/items/) and its effect: an outfit's `red` damage per red square,
@@ -66,6 +68,18 @@ static func skill_unlocked(id: String, cleared: Array) -> bool:
 		return false
 	var after: String = SKILL_AFTER[id]
 	return after.is_empty() or cleared.has(after)
+
+
+## Whether the 2nd skill slot is unlocked (after beating Act 3 boss at level 58).
+static func skill_2_unlocked(cleared: Array) -> bool:
+	return cleared.has(SKILL_2_AFTER)
+
+
+## Builds battle rules for `level_data`, stripping gear/skills when `unarmed_mode` is set.
+static func apply_for_level(base: BattleRules, owned: Array, look := "", level_data: LevelData = null) -> BattleRules:
+	if level_data and level_data.unarmed_mode:
+		return BattleRules.make_unarmed(base)
+	return apply(base, owned, look)
 
 
 ## The skill only outfit `outfit_id` has, or "" (the rookie has none).

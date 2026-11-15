@@ -29,6 +29,33 @@
     ],
     "potion_bottle": [
       "potion_bottle.png"
+    ],
+    "root": [
+      "root_1.png",
+      "root_2.png"
+    ],
+    "candy": [
+      "candy_1.png",
+      "candy_2.png",
+      "candy_3.png"
+    ],
+    "thorn": [
+      "thorn.png"
+    ],
+    "fire": [
+      "fire.png"
+    ],
+    "color_lock": [
+      "color_lock.png"
+    ],
+    "prison_key": [
+      "prison_key.png"
+    ],
+    "kid_cage": [
+      "kid_cage.png"
+    ],
+    "footprint": [
+      "footprint.png"
     ]
   },
   "clips": {

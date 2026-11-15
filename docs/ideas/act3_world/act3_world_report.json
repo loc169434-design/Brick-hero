@@ -1,0 +1,467 @@
+{
+  "agent": "art-act3-world",
+  "branch": "art/act3-world",
+  "pass": true,
+  "checks": {
+    "obstacles_json_keys": [
+      "crate",
+      "rock",
+      "poison_toad",
+      "mud",
+      "web",
+      "time_bomb",
+      "ice",
+      "gold_mark",
+      "potion_bottle",
+      "root",
+      "candy",
+      "thorn",
+      "fire",
+      "color_lock",
+      "prison_key",
+      "kid_cage",
+      "footprint"
+    ],
+    "obstacles_json_clips_preserved": 12,
+    "raw_files_archived": 19,
+    "forbidden_word_hits": 0
+  },
+  "battle_bgs": [
+    {
+      "path": "assets/bg/dark_forest.png",
+      "size": [
+        1080,
+        660
+      ],
+      "mode": "RGB",
+      "bytes": 1202878
+    },
+    {
+      "path": "assets/bg/gingerbread_house.png",
+      "size": [
+        1080,
+        660
+      ],
+      "mode": "RGB",
+      "bytes": 1205295
+    }
+  ],
+  "campaign": {
+    "segment": {
+      "path": "assets/bg/campaign/segment_04.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bytes": 3703153
+    },
+    "nodes_file": "assets/bg/campaign/nodes_g3.json",
+    "node_count": 22,
+    "level_range": [
+      37,
+      58
+    ],
+    "hard_levels": [
+      47,
+      57
+    ],
+    "bonus_levels": [
+      42,
+      50
+    ],
+    "boss_levels": [
+      58
+    ],
+    "petal_levels": [
+      45
+    ],
+    "schema_ok": true
+  },
+  "tiles": [
+    {
+      "path": "assets/tiles/dark_forest/tile_red.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "bytes": 28361,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/tiles/dark_forest/tile_green.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "bytes": 36881,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "magenta",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/tiles/dark_forest/tile_yellow.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "bytes": 30280,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/tiles/dark_forest/tile_purple.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "bytes": 29121,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "path": "assets/board/obstacles/root_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 77002,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "magenta",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/root_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 82540,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "magenta",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/candy_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 63295,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/candy_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 65144,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/candy_3.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 75891,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/thorn.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 74398,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "magenta",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/fire.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 54330,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/color_lock.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 57773,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/prison_key.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 37798,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/kid_cage.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 41390,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    },
+    {
+      "path": "assets/board/obstacles/footprint.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 34888,
+      "corners_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "key_color": "green",
+      "chroma_spill_px": 0
+    }
+  ],
+  "story": {
+    "chapter_04": {
+      "after_level": 42,
+      "panels": [
+        {
+          "path": "assets\\story\\chapter_04\\panel_01.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1524247
+        },
+        {
+          "path": "assets\\story\\chapter_04\\panel_02.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1528270
+        },
+        {
+          "path": "assets\\story\\chapter_04\\panel_03.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1500528
+        },
+        {
+          "path": "assets\\story\\chapter_04\\panel_04.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1536992
+        },
+        {
+          "path": "assets\\story\\chapter_04\\panel_05.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1489127
+        },
+        {
+          "path": "assets\\story\\chapter_04\\panel_06.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1508027
+        }
+      ],
+      "text_baked": false,
+      "layout": "vertical_variable_heights",
+      "gutter_px": 36
+    },
+    "chapter_05": {
+      "after_level": 58,
+      "panels": [
+        {
+          "path": "assets\\story\\chapter_05\\panel_01.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1728995
+        },
+        {
+          "path": "assets\\story\\chapter_05\\panel_02.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1685498
+        },
+        {
+          "path": "assets\\story\\chapter_05\\panel_03.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1698924
+        },
+        {
+          "path": "assets\\story\\chapter_05\\panel_04.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1729321
+        },
+        {
+          "path": "assets\\story\\chapter_05\\panel_05.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1668453
+        },
+        {
+          "path": "assets\\story\\chapter_05\\panel_06.png",
+          "size": [
+            1000,
+            747
+          ],
+          "mode": "RGB",
+          "bytes": 1392660
+        }
+      ],
+      "text_baked": false,
+      "layout": "vertical_variable_heights",
+      "gutter_px": 36
+    }
+  },
+  "failures": []
+}

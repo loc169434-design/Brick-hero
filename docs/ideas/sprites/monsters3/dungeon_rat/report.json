@@ -1,0 +1,131 @@
+{
+  "id": "dungeon_rat",
+  "pass": true,
+  "clips_completed": [
+    "idle",
+    "attack",
+    "hurt"
+  ],
+  "clips": {
+    "idle": {
+      "pass": true,
+      "frames": 8,
+      "fps": 12,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 360 px tall, reference 360"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#ff00ff left: 0 px; rim tinted by it: 0 px"
+        }
+      },
+      "height_0": 360,
+      "feet_0": [
+        498.0,
+        258.0
+      ],
+      "feet_last": [
+        499.0,
+        258.0
+      ]
+    },
+    "attack": {
+      "pass": true,
+      "frames": 12,
+      "fps": 24,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1536 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 361 px tall, reference 360"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 12 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#ff00ff left: 0 px; rim tinted by it: 0 px"
+        }
+      },
+      "height_0": 361,
+      "feet_0": [
+        499.0,
+        257.0
+      ],
+      "feet_last": [
+        499.0,
+        257.0
+      ]
+    },
+    "hurt": {
+      "pass": true,
+      "frames": 8,
+      "fps": 24,
+      "checks": {
+        "grid": {
+          "pass": true,
+          "detail": "sheet 2048x1024 ok; empty frames: []"
+        },
+        "feet": {
+          "pass": true,
+          "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+        },
+        "size": {
+          "pass": true,
+          "detail": "frame 0 body 360 px tall, reference 360"
+        },
+        "clean": {
+          "pass": true,
+          "detail": "worst frame 0 stray pixels, 0 specks in 8 frames (and 0 haze pixels, cleared on shrinking)"
+        },
+        "inside": {
+          "pass": true,
+          "detail": "frames touching the edge: none"
+        },
+        "key": {
+          "pass": true,
+          "detail": "#ff00ff left: 0 px; rim tinted by it: 0 px"
+        }
+      },
+      "height_0": 360,
+      "feet_0": [
+        499.0,
+        256.0
+      ],
+      "feet_last": [
+        500.0,
+        256.0
+      ]
+    }
+  }
+}

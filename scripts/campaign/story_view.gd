@@ -127,7 +127,8 @@ func _draw() -> void:
 			continue
 		var t := ease(seen, 0.4)
 		var rect := Rect2(Vector2(MARGIN, top + SLIDE * (1.0 - t)), Vector2(SCREEN.x - MARGIN * 2, height))
-		draw_texture_rect(panel["texture"], rect, false, Color(1, 1, 1, t))
+		if panel["texture"]:
+			draw_texture_rect(panel["texture"], rect, false, Color(1, 1, 1, t))
 		if panel["caption"] and t > 0.5:
 			_draw_caption(panel["caption"], rect.position + Vector2(-8, -14), (t - 0.5) * 2.0)
 

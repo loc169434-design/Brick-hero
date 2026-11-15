@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/monster_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "witch_youngest"
+display_name = "Bà Út"
+max_hp = 230
+shield = 10
+shield_layers = 2
+attack = 17
+countdown = 3
+special = "self_heal"
+special_power = 20
+rage_below = 0.3
+tile_theme = "gingerbread_house"
+background = "gingerbread_house"

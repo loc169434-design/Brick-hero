@@ -11,6 +11,8 @@ const COLOR_NAMES := ["red", "green", "yellow", "purple"]
 ## Tile art is drawn on a 128 px canvas; animation frames add padding around it for FX.
 const TILE_SIZE := 128.0
 const THEMES := ["training", "orc_shield"]
+## Fallback tile themes used when newer Act 3 theme art folders aren't present yet.
+const THEME_FALLBACKS := {"dark_forest": "swamp_b", "gingerbread_house": "orc_shield"}
 
 var family: String
 
@@ -32,28 +34,34 @@ func _init(p_family: String) -> void:
 			_atlases["%s/%s" % [entry["color"], entry["animation"]]] = entry
 	# Newer themes ship their own list of clips: assets/tiles/<theme>/*_manifest.json.
 	var dir := "res://assets/tiles/%s/" % family
-	for file in DirAccess.get_files_at(dir):
-		if not file.ends_with("_manifest.json"):
-			continue
-		var json := JSON.new()
-		if json.parse(FileAccess.get_file_as_string(dir + file)) != OK or not json.data is Dictionary:
-			continue
-		for entry: Dictionary in json.data.get("animations", []):
-			_atlases["%s/%s" % [entry["color"], entry["animation"]]] = entry
+	if not DirAccess.dir_exists_absolute(dir) and THEME_FALLBACKS.has(family):
+		dir = "res://assets/tiles/%s/" % THEME_FALLBACKS[family]
+	if DirAccess.dir_exists_absolute(dir):
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with("_manifest.json"):
+				continue
+			var json := JSON.new()
+			if json.parse(FileAccess.get_file_as_string(dir + file)) != OK or not json.data is Dictionary:
+				continue
+			for entry: Dictionary in json.data.get("animations", []):
+				_atlases["%s/%s" % [entry["color"], entry["animation"]]] = entry
 
 
 func has_clip(clip: StringName) -> bool:
 	return _atlases.has("red/%s" % clip)
 
 
-## The theme's tile, else the shared fallback in assets/tiles/, else null (placeholder art).
+## The theme's tile, else its fallback theme, else shared fallback, else null.
 func tile(color: int) -> Texture2D:
 	if color < 0 or color >= COLOR_NAMES.size():
 		return null
 	if not _tiles.has(color):
 		_tiles[color] = null
-		for path in ["res://assets/tiles/%s/tile_%s.png" % [family, COLOR_NAMES[color]],
-				"res://assets/tiles/tile_%s.png" % COLOR_NAMES[color]]:
+		var candidates := ["res://assets/tiles/%s/tile_%s.png" % [family, COLOR_NAMES[color]]]
+		if THEME_FALLBACKS.has(family):
+			candidates.append("res://assets/tiles/%s/tile_%s.png" % [THEME_FALLBACKS[family], COLOR_NAMES[color]])
+		candidates.append("res://assets/tiles/tile_%s.png" % COLOR_NAMES[color])
+		for path in candidates:
 			if ResourceLoader.exists(path):
 				_tiles[color] = load(path)
 				break

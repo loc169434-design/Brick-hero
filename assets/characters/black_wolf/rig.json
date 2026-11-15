@@ -1,0 +1,73 @@
+{
+  "id": "black_wolf",
+  "canvas": [
+    512,
+    512
+  ],
+  "feet": [
+    256,
+    500
+  ],
+  "anchors": {
+    "fresh_idle": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    },
+    "fresh_attack": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    },
+    "fresh_hurt": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    },
+    "fresh_special": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    },
+    "fresh_defeat": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    },
+    "fresh_victory": {
+      "head": [
+        148,
+        272
+      ],
+      "mouth": [
+        112,
+        300
+      ]
+    }
+  }
+}

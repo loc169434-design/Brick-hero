@@ -1,0 +1,55 @@
+{
+  "monster": "black_cat",
+  "scope": "still_pose_checkpoint_429_quota",
+  "fresh_idle": {
+    "path": "assets/characters/black_cat/fresh_idle.png",
+    "sha256": "f2c23a5fe09cc62f58c43ddb18eaf3c5996586ecefe45774aa3bf1dee0a71f30",
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "body_height_px": 366,
+    "ref": "assets/characters/goblin_thief/fresh_idle.png",
+    "ref_height_px": 385,
+    "feet": [
+      500.0,
+      256.5
+    ],
+    "haze": 0,
+    "stray": 0,
+    "specks": 0,
+    "edge": 0,
+    "key_left": 0,
+    "key_tint": 0,
+    "checks": {
+      "grid": {
+        "pass": true,
+        "detail": "sheet 512x512 ok; empty frames: []"
+      },
+      "feet": {
+        "pass": true,
+        "detail": "first/last frame feet (y, x) vs (500, 256): ok"
+      },
+      "size": {
+        "pass": true,
+        "detail": "frame 0 body 366 px tall, reference 385"
+      },
+      "clean": {
+        "pass": true,
+        "detail": "worst frame 0 stray pixels, 0 specks in 1 frames (and 0 haze pixels, cleared on shrinking)"
+      },
+      "inside": {
+        "pass": true,
+        "detail": "frames touching the edge: none"
+      },
+      "key": {
+        "pass": true,
+        "detail": "#ff00ff left: 0 px; rim tinted by it: 0 px"
+      }
+    },
+    "pass": true
+  },
+  "rig_json": "assets/characters/black_cat/rig.json",
+  "pass": true
+}

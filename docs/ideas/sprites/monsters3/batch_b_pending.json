@@ -22,11 +22,24 @@
         "visual_inspection": "PASS - left profile, front view, face closeup; dark purple starry cloak intact, pale green eyes, zero magenta fringe",
         "pass": true
       }
+    },
+    "black_cat_still_pose": {
+      "fresh_idle_png": "assets/characters/black_cat/fresh_idle.png",
+      "rig_json": "assets/characters/black_cat/rig.json",
+      "dimensions": [512, 512],
+      "mode": "RGBA",
+      "feet": [500.0, 256.5],
+      "body_height_px": 366,
+      "ref": "assets/characters/goblin_thief/fresh_idle.png",
+      "ref_height_px": 385,
+      "report_json": "docs/ideas/sprites/monsters3/black_cat/report.json",
+      "pass": true
     }
   },
   "pending": {
     "black_cat": {
       "model_sheet": "completed",
+      "still_pose": "completed (fresh_idle.png + rig.json)",
       "pending_clips": {
         "idle": {"frames": 8, "fps": 12, "loop": true},
         "attack": {"frames": 12, "fps": 24, "loop": false, "impact": 6},
@@ -35,7 +48,7 @@
         "defeat": {"frames": 12, "fps": 12, "loop": false, "airborne": true},
         "victory": {"frames": 8, "fps": 12, "loop": false}
       },
-      "pending_metadata": ["fresh_idle.png", "rig.json", "anim/anim.json", "report.json"]
+      "pending_metadata": ["anim/anim.json"]
     },
     "witch_elder": {
       "model_sheet": "pending",

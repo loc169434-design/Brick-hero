@@ -1,0 +1,43 @@
+{
+  "id": "gingerbread_guard",
+  "canvas": [
+    512,
+    512
+  ],
+  "feet": [
+    256,
+    500
+  ],
+  "anchors": {
+    "fresh_idle": {
+      "head": [
+        242,
+        238
+      ],
+      "mouth": [
+        228,
+        262
+      ]
+    },
+    "fresh_attack": {
+      "head": [
+        242,
+        238
+      ],
+      "mouth": [
+        228,
+        262
+      ]
+    },
+    "fresh_hurt": {
+      "head": [
+        242,
+        238
+      ],
+      "mouth": [
+        228,
+        262
+      ]
+    }
+  }
+}

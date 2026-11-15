@@ -1,0 +1,77 @@
+{
+  "pack": "act3_monsters_a",
+  "branch": "art/monsters-3a",
+  "quota_note": "Image generation hit global 429 RESOURCE_EXHAUSTED before remaining clips/monsters could be generated.",
+  "monsters": {
+    "black_wolf": {
+      "status": "complete",
+      "pass": true,
+      "completed_clips": [
+        "idle",
+        "attack",
+        "hurt",
+        "special",
+        "defeat",
+        "victory"
+      ],
+      "missing_clips": []
+    },
+    "dungeon_rat": {
+      "status": "partial",
+      "pass": true,
+      "completed_clips": [
+        "idle",
+        "attack",
+        "hurt"
+      ],
+      "missing_clips": [
+        "special",
+        "defeat",
+        "victory"
+      ]
+    },
+    "gingerbread_guard": {
+      "status": "partial",
+      "pass": true,
+      "completed_clips": [
+        "idle",
+        "attack",
+        "hurt"
+      ],
+      "missing_clips": [
+        "special",
+        "defeat",
+        "victory",
+        "split"
+      ]
+    },
+    "gingerbread_mini": {
+      "status": "pending",
+      "pass": false,
+      "completed_clips": [],
+      "missing_clips": [
+        "model",
+        "idle",
+        "attack",
+        "hurt",
+        "special",
+        "defeat",
+        "victory"
+      ]
+    },
+    "black_crow": {
+      "status": "pending",
+      "pass": false,
+      "completed_clips": [],
+      "missing_clips": [
+        "model",
+        "idle",
+        "attack",
+        "hurt",
+        "special",
+        "defeat",
+        "victory"
+      ]
+    }
+  }
+}
